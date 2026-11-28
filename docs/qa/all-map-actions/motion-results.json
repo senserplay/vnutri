@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-20T23:00:53.800Z",
+  "baseURL": "http://localhost:4173",
+  "browser": "157.0.8103.80",
+  "checkedScenes": 0,
+  "checkedChoices": 0,
+  "passes": [
+    "Normal motion: 31 keyframes follow the displayed SVG route"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [],
+  "screenshots": []
+}

@@ -1,0 +1,91 @@
+import { campaigns } from './quest-data.js';
+
+export const QUEST_STORAGE_KEY = 'nutrient-quest-v1';
+const findCampaign = id => campaigns.find(c => c.id === id);
+const clone = state => ({...state,attempts:state.attempts.map(x=>({...x})),completed:[...state.completed],feedback:state.feedback?{...state.feedback}:null,ending:state.ending?{...state.ending}:null});
+
+export function createQuest(campaignId='starch') {
+  const campaign=findCampaign(campaignId)||campaigns[0];
+  return {version:1,campaignId:campaign.id,index:0,status:'playing',score:0,mistakes:0,attempts:[],completed:[],form:campaign.startForm,feedback:null,ending:null};
+}
+export const resetQuest = createQuest;
+
+// Решение сначала изменяет форму груза, затем отдельное действие продолжает путь.
+// Очки — игровая обратная связь, а не физиологическая величина или школьная отметка.
+export function chooseAction(state,campaign,choiceId) {
+  if(!state || !campaign || state.campaignId!==campaign.id || state.status!=='playing')return state;
+  const current=campaign.scenes[state.index];
+  const choice=current?.choices.find(c=>c.id===choiceId);
+  if(!choice)return state;
+  const next=clone(state);
+  const previousWrong=next.attempts.filter(a=>a.sceneId===current.id&&!a.correct).length;
+  const points=choice.correct?Math.max(40,100-previousWrong*20):0;
+  next.attempts.push({sceneId:current.id,choiceId:choice.id,correct:choice.correct});
+  next.feedback={correct:choice.correct,text:choice.feedback,choiceId:choice.id,points};
+  if(choice.correct){
+    next.status='resolved';
+    next.completed.push(current.id);
+    next.score+=points;
+    next.form=choice.resultForm||current.resultForm;
+    if(choice.ending)next.ending={...choice.ending};
+  }else next.mistakes++;
+  return next;
+}
+export function advanceQuest(state,campaign) {
+  if(!state || !campaign || state.campaignId!==campaign.id || state.status!=='resolved')return state;
+  const next=clone(state);
+  if(next.index===campaign.scenes.length-1){next.status='complete';return next;}
+  next.index++;
+  next.status='playing';
+  next.form=campaign.scenes[next.index].form;
+  next.feedback=null;
+  return next;
+}
+export function questSummary(state,campaign=findCampaign(state?.campaignId)) {
+  if(!state||!campaign)return null;
+  const ending=state.ending||campaign.finale;
+  return {
+    score:state.score,maxScore:campaign.scenes.length*100,mistakes:state.mistakes,
+    completed:state.completed.length,total:campaign.scenes.length,
+    percent:Math.round(state.completed.length/campaign.scenes.length*100),
+    title:ending.title,text:ending.text,ending:state.ending?.id||null,
+    errors:state.attempts.filter(a=>!a.correct).map(a=>{
+      const scene=campaign.scenes.find(s=>s.id===a.sceneId);
+      const choice=scene?.choices.find(c=>c.id===a.choiceId);
+      return {sceneId:a.sceneId,scene:scene?.title||'',choice:choice?.label||'',explanation:choice?.feedback||''};
+    })
+  };
+}
+
+// Восстанавливаем очки и прогресс по проверенным действиям, не доверяя счётчикам JSON.
+function restore(raw) {
+  if(!raw || raw.version!==1 || !findCampaign(raw.campaignId) || !Array.isArray(raw.attempts) || raw.attempts.length>10000)return null;
+  const campaign=findCampaign(raw.campaignId);
+  let restored=createQuest(campaign.id);
+  for(const action of raw.attempts){
+    if(!action||typeof action.sceneId!=='string'||typeof action.choiceId!=='string')return null;
+    if(action.sceneId!==campaign.scenes[restored.index]?.id){
+      if(restored.status!=='resolved')return null;
+      restored=advanceQuest(restored,campaign);
+      if(action.sceneId!==campaign.scenes[restored.index]?.id)return null;
+    }
+    if(restored.status!=='playing')return null;
+    const chosen=chooseAction(restored,campaign,action.choiceId);
+    if(chosen===restored)return null;
+    restored=chosen;
+  }
+  if(raw.status==='complete') {
+    if(restored.status!=='resolved'||restored.index!==campaign.scenes.length-1)return null;
+    restored=advanceQuest(restored,campaign);
+  }else if(raw.index===restored.index+1&&restored.status==='resolved')restored=advanceQuest(restored,campaign);
+  if(raw.index!==restored.index||raw.status!==restored.status)return null;
+  return restored;
+}
+export function loadQuest(storage) {
+  try {const text=storage?.getItem(QUEST_STORAGE_KEY);return text?(restore(JSON.parse(text))||createQuest()):createQuest();}
+  catch{return createQuest();}
+}
+export function saveQuest(storage,state) {
+  try {const safe=restore(state);if(!safe||!storage?.setItem)return false;storage.setItem(QUEST_STORAGE_KEY,JSON.stringify(safe));return true;}
+  catch{return false;}
+}

@@ -1,0 +1,33 @@
+/* Detail scenes reuse the expedition palette; diagrams are deliberately schematic. */
+.quest-mode .qmap-scene-surface {isolation:isolate; background:#102b32; overflow:hidden;}
+.quest-mode .qmap-detail-drawing {position:absolute;inset:0;width:100%;height:100%;display:block;}
+.quest-mode .qs-cell-fill {fill:#1b4245;}
+.quest-mode .qs-membrane {fill:none;stroke:#e7b765;stroke-width:5;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-membrane-inner {fill:none;stroke:#b58e55;stroke-width:2;stroke-dasharray:3 7;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-brush {fill:none;stroke:#e7b765;stroke-width:4;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-blood-vessel {fill:#583f40;stroke:#df8e81;stroke-width:2;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-lymph-vessel {fill:#364b3e;stroke:#b8c77a;stroke-width:2;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-nucleus {fill:#275457;stroke:#467174;stroke-width:2;}
+.quest-mode .qs-nucleolus {fill:#426c6d;}
+.quest-mode .qs-mitochondrion {fill:#69443d;stroke:#e99e81;stroke-width:3;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-cristae {fill:none;stroke:#e9ad90;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;}
+.quest-mode .qs-ribosome {fill:#b9c9ab;}
+.quest-mode .qmap-zone {position:absolute;color:#f2e8d3;font:700 14px/1.25 Manrope,sans-serif;letter-spacing:.02em;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 2px 8px #102b32;}
+.quest-mode .qs-lumen {left:18%;top:18%;}
+.quest-mode .qs-enterocyte {left:50%;top:18%;}
+.quest-mode .qs-blood {left:84%;top:24%;color:#f2baaa;}
+.quest-mode .qs-lymph {left:84%;top:64%;color:#d6e29d;}
+.quest-mode .qs-boundary {position:absolute;top:6%;width:140px;text-align:center;transform:translateX(-50%);color:#e7bc7e;font:600 11px/1.4 Manrope,sans-serif;}
+.quest-mode .qs-apical {left:35%;}
+.quest-mode .qs-basolateral {left:65%;}
+.quest-mode .qs-detail-note {position:absolute;bottom:4%;left:5%;right:5%;text-align:center;color:#afc0bd;font:500 11px/1.4 Manrope,sans-serif;}
+.quest-mode .qs-extracellular {left:17%;top:25%;}
+.quest-mode .qs-cytosol {left:59%;top:20%;}
+.quest-mode .qs-mito-label {left:81%;top:82%;font-size:12px;color:#e9b097;}
+@media(max-width:760px){
+ .quest-mode .qmap-zone {font-size:11px;letter-spacing:0;}
+ .quest-mode .qs-boundary {font-size:9px;width:105px;top:8%;}
+ .quest-mode .qs-detail-note {font-size:9px;bottom:3%;}
+ .quest-mode .qs-mito-label {font-size:10px;}
+ .quest-mode .qs-lumen {left:17%;}
+}

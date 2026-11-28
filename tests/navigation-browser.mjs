@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const browser=await chromium.launch({headless:true,channel:'chrome'});
+const page=await browser.newPage({viewport:{width:1365,height:900}});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const base='http://localhost:4173/';
+await page.goto(base);await page.locator('[data-action="start"]').click();
+await page.locator('[data-action="ready-intro"]').click();
+const saved=await page.evaluate(()=>localStorage.getItem('nutrient-quest-v1'));
+await page.locator('.learning-nav a').filter({hasText:'Справочник'}).click();
+await page.locator('[data-view="compare"]').click();
+assert.equal(await page.locator('.learning-nav').count(),1);
+await page.locator('.learning-nav a').filter({hasText:'Экспедиции'}).click();
+await page.locator('.q-theory').waitFor();
+assert.equal(await page.evaluate(()=>localStorage.getItem('nutrient-quest-v1')),saved);
+await page.locator('.learning-nav a').filter({hasText:'Проверка знаний'}).click();
+await page.getByRole('heading',{name:'Проверка знаний',exact:true}).waitFor();
+await mkdir('docs/qa/navigation',{recursive:true});
+await page.screenshot({path:'docs/qa/navigation/desktop.png',fullPage:true});
+await page.getByRole('link',{name:'Проверить путь крахмала',exact:true}).click();
+await page.locator('.sa-question').first().waitFor();
+await page.getByRole('link',{name:'Все проверки знаний',exact:true}).click();
+await page.getByRole('link',{name:'Пройти общий тест',exact:true}).click();
+await page.locator('.question-block').first().waitFor();
+assert.equal(await page.locator('.learning-nav [aria-current]').textContent(),'Проверка знаний');
+await page.locator('[data-view="learn"]').click();
+assert.equal(await page.locator('.learning-nav [aria-current]').textContent(),'Справочник');
+for(const url of ['?mode=checks','?mode=starch-check','?mode=lab&view=quiz','?resume=1']){
+ await page.setViewportSize({width:390,height:844});await page.goto(base+url);await page.locator('.learning-nav').waitFor();
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' overflow');
+}
+await page.goto(base+'?mode=checks');await page.screenshot({path:'docs/qa/navigation/mobile.png',fullPage:true});
+assert.deepEqual(errors,[]);console.log('PASS: navigation, resume state, lab rerenders, both assessments, four mobile surfaces, zero runtime errors');
+await browser.close();

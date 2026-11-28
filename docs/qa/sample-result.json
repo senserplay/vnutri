@@ -1,0 +1,115 @@
+{
+  "title": "Путь вещества — результат",
+  "date": "21.11.2026",
+  "quiz": {
+    "correct": 12,
+    "total": 12,
+    "answered": 12,
+    "percent": 100,
+    "errors": []
+  },
+  "routes": {
+    "starch:liver": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "starch:muscle": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "lactose:energy": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "lactose:liver": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "lactose:muscle": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "sucrose:energy": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "sucrose:liver": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "sucrose:muscle": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "protein:synthesis": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "protein:energy": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "fat:energy": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "fat:storage": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    },
+    "starch:energy": {
+      "ok": true,
+      "kind": "correct",
+      "message": "Маршрут собран верно. Сохранены порядок процессов и выбранное клеточное использование."
+    }
+  },
+  "experiments": {
+    "lipase": {
+      "answer": 0,
+      "correct": true
+    },
+    "chylomicron": {
+      "answer": 1,
+      "correct": true
+    },
+    "proteases": {
+      "answer": 2,
+      "correct": true
+    },
+    "lactase": {
+      "answer": 1,
+      "correct": true
+    },
+    "bile": {
+      "answer": 0,
+      "correct": true
+    },
+    "oxygen": {
+      "answer": 2,
+      "correct": true
+    },
+    "match-glucose": {
+      "answer": 0
+    },
+    "match-amino": {
+      "answer": 1
+    },
+    "match-fat": {
+      "answer": 2
+    },
+    "matchChecked": true
+  },
+  "reflection": "Аминокислоты идут в кровь, хиломикроны сначала поступают в лимфу."
+}

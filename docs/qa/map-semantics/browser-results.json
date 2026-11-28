@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-21T00:02:22.166Z",
+  "baseURL": "http://localhost:4173",
+  "browser": "157.0.8103.80",
+  "checkedScenes": 80,
+  "checkedChoices": 240,
+  "passes": [
+    "desktop/starch: all scene choices clickable and campaign complete",
+    "desktop/lactose: all scene choices clickable and campaign complete",
+    "desktop/sucrose: all scene choices clickable and campaign complete",
+    "desktop/protein: all scene choices clickable and campaign complete",
+    "desktop/fat: all scene choices clickable and campaign complete",
+    "mobile/starch: all scene choices clickable and campaign complete",
+    "mobile/lactose: all scene choices clickable and campaign complete",
+    "mobile/sucrose: all scene choices clickable and campaign complete",
+    "mobile/protein: all scene choices clickable and campaign complete",
+    "mobile/fat: all scene choices clickable and campaign complete"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/src/quest-actions.js",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/src/quest-scenes.js",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    "docs/qa/map-semantics/desktop-st-mouth.png",
+    "docs/qa/map-semantics/desktop-mouthwrong.png",
+    "docs/qa/map-semantics/desktop-mouthwrong.png",
+    "docs/qa/map-semantics/desktop-st-entry.png",
+    "docs/qa/map-semantics/desktop-st-exit.png",
+    "docs/qa/map-semantics/desktop-st-cell.png",
+    "docs/qa/map-semantics/desktop-fa-mouth.png",
+    "docs/qa/map-semantics/mobile-st-mouth.png",
+    "docs/qa/map-semantics/mobile-mouthwrong.png",
+    "docs/qa/map-semantics/mobile-mouthwrong.png",
+    "docs/qa/map-semantics/mobile-st-entry.png",
+    "docs/qa/map-semantics/mobile-st-exit.png",
+    "docs/qa/map-semantics/mobile-st-cell.png",
+    "docs/qa/map-semantics/mobile-fa-mouth.png"
+  ]
+}

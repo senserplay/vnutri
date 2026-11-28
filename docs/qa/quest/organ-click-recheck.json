@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-20T22:26:44.062Z",
+  "passed": true,
+  "tests": [
+    "help opens",
+    "hint opens",
+    "future liver click opens explanation",
+    "current mouth click opens explanation"
+  ],
+  "browser": "157.0.8103.80"
+}

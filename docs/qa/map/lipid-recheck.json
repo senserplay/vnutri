@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-20T22:45:00.926Z",
+  "browser": "157.0.8103.80",
+  "baseURL": "http://localhost:4173",
+  "passes": [
+    "Lipoprotein lipase shows fatty-acid delivery and chylomicron-remnant destination separately"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [],
+  "screenshots": [
+    "docs/qa/map/desktop-lipid-delivery.png"
+  ]
+}

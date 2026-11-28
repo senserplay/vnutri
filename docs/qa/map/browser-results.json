@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-20T22:43:28.671Z",
+  "browser": "157.0.8103.80",
+  "baseURL": "http://localhost:4173",
+  "passes": [
+    "Unvisited stops and full future route are hidden; theory contains no choice",
+    "Local hydrolysis changes form without moving the portion to another organ",
+    "Liver alternative is on the liver; wrong choice does not move, correct route moves",
+    "Portal branches are placed on organs on desktop and mobile",
+    "Lipoprotein lipase shows fatty-acid delivery and chylomicron-remnant destination separately",
+    "Mobile map decisions are visible, clickable and fit 390px",
+    "No JavaScript, console or resource errors"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [],
+  "screenshots": [
+    "docs/qa/map/desktop-local.png",
+    "docs/qa/map/desktop-local-result.png",
+    "docs/qa/map/desktop-wrong-route.png",
+    "docs/qa/map/desktop-movement-result.png",
+    "docs/qa/map/desktop-portal.png",
+    "docs/qa/map/mobile-portal.png",
+    "docs/qa/map/desktop-lipid-delivery.png",
+    "docs/qa/map/mobile-local.png",
+    "docs/qa/map/mobile-route.png",
+    "docs/qa/map/mobile-route-result.png"
+  ]
+}

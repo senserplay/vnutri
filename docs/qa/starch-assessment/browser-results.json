@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-21T00:29:12.895Z",
+  "baseURL": "http://localhost:4173/?mode=starch-check",
+  "browser": "157.0.8103.80",
+  "passes": [
+    "Six questions, incomplete response cannot receive a score",
+    "Every answer option has its own explanation and scoring is exact",
+    "Editing an answer invalidates checked results and reload preserves progress",
+    "Writing is not automatically graded; criteria are self-assessed and persist",
+    "Retry clears only quiz answers and preserves writing, branch and unrelated state",
+    "Three sample branches show readable steps and persist selection",
+    "Mobile 390px questions, checked results and writing fit the viewport",
+    "Malformed saved assessment recovers and source links are valid",
+    "No JavaScript, console or resource errors"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [
+    {
+      "url": "http://localhost:4173/src/service-theme.css",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    "docs/qa/starch-assessment/desktop-checked.png",
+    "docs/qa/starch-assessment/desktop-writing.png",
+    "docs/qa/starch-assessment/mobile-checked.png",
+    "docs/qa/starch-assessment/mobile-writing.png"
+  ]
+}

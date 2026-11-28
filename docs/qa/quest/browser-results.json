@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-20T22:42:54.349Z",
+  "baseURL": "http://localhost:4173",
+  "browser": "157.0.8103.80",
+  "passes": [
+    "Game menu exposes all five nutrient campaigns",
+    "starch: wrong decision explains without movement, all scenes reach finale",
+    "lactose: wrong decision explains without movement, all scenes reach finale",
+    "sucrose: wrong decision explains without movement, all scenes reach finale",
+    "protein: wrong decision explains without movement, all scenes reach finale",
+    "fat: wrong decision explains without movement, all scenes reach finale",
+    "Alternative valid glucose storage finale is available",
+    "Reload preserves resolved scene and continuation advances exactly once",
+    "Number keys select the corresponding game decision",
+    "Field guide opens and returns to saved quest",
+    "Help, hint and organ explanations remain interactive",
+    "Dragging cargo to a correct action resolves the scene",
+    "Completed journal includes final scene, restart clears only the quest",
+    "Field-guide deep links target experiments and quiz",
+    "Game artwork loads locally",
+    "Mobile 390px menu, scene, feedback and finale fit page",
+    "Animated movement advances once and remains stable under a double click",
+    "No JavaScript, console or asset errors"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-600.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    "docs/qa/quest/desktop-menu.png",
+    "docs/qa/quest/desktop-wrong.png",
+    "docs/qa/quest/desktop-complete.png",
+    "docs/qa/quest/desktop-scene.png",
+    "docs/qa/quest/desktop-resolved.png",
+    "docs/qa/quest/mobile-menu.png",
+    "docs/qa/quest/mobile-scene.png",
+    "docs/qa/quest/mobile-wrong.png",
+    "docs/qa/quest/mobile-complete.png"
+  ]
+}

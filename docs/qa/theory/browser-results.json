@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-20T22:43:15.041Z",
+  "baseURL": "http://localhost:4173",
+  "browser": "157.0.8103.80",
+  "passes": [
+    "Every campaign and scene has complete theory data",
+    "starch: introduction and every scene teach before testing, campaign completes",
+    "lactose: introduction and every scene teach before testing, campaign completes",
+    "sucrose: introduction and every scene teach before testing, campaign completes",
+    "protein: introduction and every scene teach before testing, campaign completes",
+    "fat: introduction and every scene teach before testing, campaign completes",
+    "Review theory is available before and after an answer without score changes",
+    "Reload preserves introduction and unread scene learning with Continue",
+    "Restart requires theory again and reading does not carry score",
+    "Corrupted theory progress recovers without breaking the game",
+    "Mobile introduction, lesson and challenge fit 390px and remain usable",
+    "No JavaScript, console or HTTP/resource errors"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [
+    {
+      "url": "http://localhost:4173/assets/manrope-600.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-600.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": [
+    "docs/qa/theory/desktop-introduction.png",
+    "docs/qa/theory/desktop-lesson.png",
+    "docs/qa/theory/mobile-introduction.png",
+    "docs/qa/theory/mobile-lesson.png",
+    "docs/qa/theory/mobile-challenge.png"
+  ]
+}

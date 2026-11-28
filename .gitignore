@@ -1,0 +1,14 @@
+node_modules/
+output/
+dist/
+.DS_Store
+
+# Local secrets and developer files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+playwright-report/
+test-results/

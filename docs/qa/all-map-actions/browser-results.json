@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-20T23:01:59.415Z",
+  "baseURL": "http://localhost:4173",
+  "browser": "157.0.8103.80",
+  "checkedScenes": 80,
+  "checkedChoices": 240,
+  "passes": [
+    "desktop/starch: all scene choices clickable and campaign complete",
+    "desktop/lactose: all scene choices clickable and campaign complete",
+    "desktop/sucrose: all scene choices clickable and campaign complete",
+    "desktop/protein: all scene choices clickable and campaign complete",
+    "desktop/fat: all scene choices clickable and campaign complete",
+    "mobile/starch: all scene choices clickable and campaign complete",
+    "mobile/lactose: all scene choices clickable and campaign complete",
+    "mobile/sucrose: all scene choices clickable and campaign complete",
+    "mobile/protein: all scene choices clickable and campaign complete",
+    "mobile/fat: all scene choices clickable and campaign complete",
+    "Normal motion: 31 keyframes follow the displayed SVG route"
+  ],
+  "failures": [],
+  "errors": [],
+  "resources": [],
+  "aborted": [
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/game-world.png",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "screenshots": []
+}

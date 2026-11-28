@@ -1,0 +1,6 @@
+import {navigation,header} from './navigation.js';
+import {readAssessment,assessmentScore} from './starch-assessment-state.js';
+let storage;try{storage=localStorage}catch{}
+const state=readAssessment(storage),score=assessmentScore(state);
+document.body.classList.add('quest-mode');
+document.querySelector('#app').innerHTML=`<div class="q-shell">${header()}${navigation('check')}<main id="main" class="sa-main checks-main"><div class="checks-art" aria-hidden="true"><img src="assets/game-world.webp" alt=""></div><div class="checks-content"><header class="sa-heading"><h1>Проверка знаний</h1><p>Закрепите пройденный путь.</p></header><section class="checks-choice"><h2>После экспедиции «Крахмал»</h2><p>6 вопросов и одно объяснение своими словами.</p><p>${state.checked?`Ваш результат: ${score.correct} из ${score.total}.`:score.answered?`Вы уже ответили на ${score.answered} из 6 вопросов. Продолжите с сохранёнными ответами.`:''}</p><a class="q-next" href="?mode=starch-check">${state.checked?'Посмотреть результат по крахмалу':'Проверить путь крахмала'}</a></section><section class="checks-choice"><h2>Углеводы, белки и жиры</h2><p>12 вопросов по разным экспедициям.</p><a class="q-next" href="?mode=lab&view=quiz">Пройти общий тест</a></section><p class="checks-back"><a class="sa-link" href="./?resume=1">Вернуться к сохранённой экспедиции</a></p></div></main></div>`;
