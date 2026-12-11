@@ -1,0 +1,149 @@
+{
+  "errors": [],
+  "metrics": [
+    {
+      "name": "menu-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": {
+        "top": 585.25,
+        "bottom": 639.25
+      }
+    },
+    {
+      "name": "st-amylase-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "st-entry-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "fa-bile-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "st-portal-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "fa-lymph-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "pr-cell-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "complete-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": {
+        "top": 789.03125,
+        "bottom": 837.03125
+      }
+    },
+    {
+      "name": "experiments-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "learn-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "quiz-1440",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "menu-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": {
+        "top": 605.453125,
+        "bottom": 655.453125
+      }
+    },
+    {
+      "name": "st-amylase-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "st-entry-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "fa-bile-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "st-portal-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "fa-lymph-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "pr-cell-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "complete-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": {
+        "top": 806.46875,
+        "bottom": 852.46875
+      }
+    },
+    {
+      "name": "experiments-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "learn-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    },
+    {
+      "name": "quiz-390",
+      "overflow": false,
+      "tokenOverlaps": [],
+      "cta": null
+    }
+  ]
+}

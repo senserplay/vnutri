@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "view": "menu",
+      "start": "Начать с крахмала",
+      "overflow": false,
+      "buttons": [
+        "ВНУТРИПутешествие питательных веществ",
+        "",
+        "",
+        "Крахмал",
+        "Лактоза",
+        "Сахароза",
+        "Белки",
+        "Жиры",
+        "Начать с крахмала"
+      ]
+    },
+    {
+      "width": 1440,
+      "view": "error",
+      "toast": "×\nЭтот ход не сработал\n\nПепсин действует на белки в желудке. Крахмалу нужен фермент, работающий с углеводными цепями.",
+      "toastBox": {
+        "x": 1038,
+        "y": 88,
+        "width": 380,
+        "height": 130.390625
+      }
+    },
+    {
+      "width": 1440,
+      "view": "experiment",
+      "focus": "<h2 tabindex=\"-1\">Меньше лактазы</h2>",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "view": "reference",
+      "focus": "<button data-product=\"urea\" aria-pressed=\"true\" aria-controls=\"cell-product-detail\">Мочевина</button>",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "menu",
+      "start": "Начать с крахмала",
+      "overflow": false,
+      "buttons": [
+        "ВНУТРИПутешествие питательных веществ",
+        "",
+        "",
+        "Крахмал",
+        "Лактоза",
+        "Сахароза",
+        "Белки",
+        "Жиры",
+        "Начать с крахмала"
+      ]
+    },
+    {
+      "width": 390,
+      "view": "error",
+      "toast": "×\nЭтот ход не сработал\n\nПепсин действует на белки в желудке. Крахмалу нужен фермент, работающий с углеводными цепями.",
+      "toastBox": {
+        "x": 16,
+        "y": 762.4375,
+        "width": 358,
+        "height": 119.5625
+      }
+    },
+    {
+      "width": 390,
+      "view": "experiment",
+      "focus": "<h2 tabindex=\"-1\">Меньше лактазы</h2>",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "view": "reference",
+      "focus": "<button data-product=\"urea\" aria-pressed=\"true\" aria-controls=\"cell-product-detail\">Мочевина</button>",
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

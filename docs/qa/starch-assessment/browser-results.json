@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-21T00:29:12.895Z",
+  "date": "2026-12-11T22:03:45.062Z",
   "baseURL": "http://localhost:4173/?mode=starch-check",
-  "browser": "157.0.8103.80",
+  "browser": "158.0.8127.108",
   "passes": [
     "Six questions, incomplete response cannot receive a score",
     "Every answer option has its own explanation and scoring is exact",
@@ -18,7 +18,15 @@
   "resources": [],
   "aborted": [
     {
-      "url": "http://localhost:4173/src/service-theme.css",
+      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-500.ttf",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "http://localhost:4173/assets/manrope-600.ttf",
       "error": "net::ERR_ABORTED"
     }
   ],

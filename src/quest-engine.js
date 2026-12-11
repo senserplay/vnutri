@@ -89,3 +89,17 @@ export function saveQuest(storage,state) {
   try {const safe=restore(state);if(!safe||!storage?.setItem)return false;storage.setItem(QUEST_STORAGE_KEY,JSON.stringify(safe));return true;}
   catch{return false;}
 }
+
+// Read-only historical view, replayed from the recorded choices. The live quest
+// is never rewound: score, mistakes and the current decision remain untouched.
+export function reviewQuest(state, campaign, index) {
+  if (!state || !campaign || state.campaignId !== campaign.id || !Number.isInteger(index) || index < 0 || index >= campaign.scenes.length || !state.completed.includes(campaign.scenes[index].id)) return null;
+  let snapshot = createQuest(campaign.id);
+  for (const attempt of state.attempts) {
+    if (snapshot.status === 'resolved') snapshot = advanceQuest(snapshot, campaign);
+    if (attempt.sceneId !== campaign.scenes[snapshot.index]?.id) return null;
+    snapshot = chooseAction(snapshot, campaign, attempt.choiceId);
+    if (snapshot.index === index && snapshot.status === 'resolved') return snapshot;
+  }
+  return null;
+}

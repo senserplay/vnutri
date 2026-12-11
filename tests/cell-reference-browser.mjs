@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {metabolicProducts} from '../src/metabolism.js';
+import {quiz,routes} from '../src/content.js';
+import {getRouteSteps} from '../src/engine.js';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const page=await browser.newPage();
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const base=process.env.TEST_BASE_URL||'http://localhost:4173/';
+await mkdir('output/playwright/revision-practice',{recursive:true});
+for(const width of [1440,390]){
+ await page.setViewportSize({width,height:900});
+ await page.goto(base+'?mode=lab&view=learn#cell-fates');
+ await page.locator('#cell-product-detail').waitFor();
+ assert.equal(await page.locator('[data-product]').count(),7);
+ for(const product of metabolicProducts){
+  const control=page.locator(`[data-product="${product.id}"]`);
+  await control.focus();await page.keyboard.press('Enter');
+  assert.equal(await control.getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-product][aria-pressed="true"]').count(),1);
+  assert(await control.evaluate(el=>el===document.activeElement));
+  const text=await page.locator('#cell-product-detail').innerText();
+  assert(text.includes(product.destination));
+ }
+ assert.equal(await page.locator('#cell-fates input,#cell-fates details').count(),0);
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator('#cell-fates').scrollIntoViewIfNeeded();
+ await page.screenshot({path:`output/playwright/revision-practice/reference-${width}.png`});
+ await page.goto(base+'?mode=lab&view=about');
+ const links=await page.locator('.source-list a').evaluateAll(nodes=>nodes.map(el=>el.href));
+ assert.equal(links.length,new Set(links).size);
+ assert(links.some(url=>url.includes('22-5-transport-of-gases')));
+}
+await page.goto(base+'?mode=lab&view=build');
+await page.evaluate(()=>localStorage.clear());await page.reload();
+const starch=routes.find(r=>r.id==='starch');
+for(const step of getRouteSteps(starch,starch.branches[0].id))await page.locator(`[data-add="${step.id}"]`).click();
+await page.locator('[data-action="validate"]').click();
+await page.locator('.feedback.success').waitFor();
+await page.getByRole('button',{name:'Попробовать эксперимент',exact:true}).click();
+assert(new URL(page.url()).searchParams.get('view')==='experiments');
+await page.goto(base+'?mode=lab&view=build&route=fat');
+await page.locator('.route-button.active').waitFor();
+assert.equal(await page.locator('.route-button.active').getAttribute('data-route'),'fat');
+await page.locator('[data-route="protein"]').click();
+await page.reload();await page.locator('.route-button.active').waitFor();
+assert.equal(await page.locator('.route-button.active').getAttribute('data-route'),'protein');
+await page.goto(base+'?mode=checks');
+assert((await page.locator('.checks-content').innerText()).includes(`${quiz.length} вопросов`));
+await page.getByRole('link',{name:'Пройти общий тест'}).click();
+await page.locator('.question-block').first().waitFor();
+assert.equal(await page.locator('.question-block').count(),quiz.length);
+assert((await page.locator('.page-heading').innerText()).includes(`Вопросов: ${quiz.length}`));
+assert.deepEqual(errors,[]);
+await browser.close();
+console.log('PASS cell reference: 7 products, keyboard/focus, destination explanations, mobile/desktop, unique sources; builder hand-off; dynamic quiz count');

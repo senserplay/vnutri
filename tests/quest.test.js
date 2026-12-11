@@ -56,3 +56,21 @@ test('sugar and fat narrative preserve critical transport distinctions',()=>{
  assert.ok(protein.scenes.some(s=>s.choices.some(c=>c.correct&&c.label.includes('PepT1'))));
  assert.ok(fat.scenes.find(s=>s.id==='fa-micelle').choices.find(c=>c.id==='whole').correct===false);
 });
+
+test('history replays completed choices without changing progress, scores or errors', async()=>{
+ const {reviewQuest}=await import('../src/quest-engine.js');
+ for(const c of campaigns){
+  let live=createQuest(c.id);
+  live=chooseAction(live,c,c.scenes[0].choices.find(x=>!x.correct).id);
+  live=chooseAction(live,c,c.scenes[0].choices.find(x=>x.correct).id);
+  live=advanceQuest(live,c);
+  const original=JSON.stringify(live),old=reviewQuest(live,c,0);
+  assert.equal(old.status,'resolved');assert.equal(old.score,80);assert.equal(old.mistakes,1);
+  assert.equal(reviewQuest(live,c,1),null);assert.equal(reviewQuest(live,c,-1),null);assert.equal(reviewQuest(live,c,0.5),null);
+  assert.strictEqual(chooseAction(old,c,c.scenes[0].choices.find(x=>x.correct).id),old);
+  old.attempts[0].choiceId='mutated';assert.equal(JSON.stringify(live),original);
+  const done=solve(c,c.scenes.at(-1).choices.filter(x=>x.correct).at(-1).ending.id);
+  const last=reviewQuest(done,c,c.scenes.length-1);
+  assert.equal(last.ending.id,done.ending.id);assert.equal(last.score,done.score);assert.equal(done.status,'complete');
+ }
+});

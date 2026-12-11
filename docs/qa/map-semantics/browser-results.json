@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-21T00:02:22.166Z",
-  "baseURL": "http://localhost:4173",
-  "browser": "157.0.8103.80",
+  "date": "2026-12-11T22:02:27.448Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "158.0.8127.108",
   "checkedScenes": 80,
   "checkedChoices": 240,
   "passes": [
@@ -21,83 +21,55 @@
   "resources": [],
   "aborted": [
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/manrope-700.ttf",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/src/quest-actions.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/src/quest-scenes.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/src/quest-theory.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/src/quest-actions.js",
+      "url": "http://127.0.0.1:4173/src/quest-data.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/src/quest-scenes.js",
+      "url": "http://127.0.0.1:4173/src/quest-actions.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/src/quest-scenes.js",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/manrope-400.ttf",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     },
     {
-      "url": "http://localhost:4173/assets/manrope-700.ttf",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/game-world.png",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/manrope-400.ttf",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/manrope-700.ttf",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/game-world.png",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/manrope-400.ttf",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/manrope-700.ttf",
-      "error": "net::ERR_ABORTED"
-    },
-    {
-      "url": "http://localhost:4173/assets/game-world.png",
+      "url": "http://127.0.0.1:4173/assets/game-world-v2.webp",
       "error": "net::ERR_ABORTED"
     }
   ],

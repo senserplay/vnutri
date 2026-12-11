@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-21T00:02:10.872Z",
-  "baseURL": "http://localhost:4173",
-  "browser": "157.0.8103.80",
+  "date": "2026-12-11T22:03:00.364Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "browser": "158.0.8127.108",
   "checkedScenes": 0,
   "checkedChoices": 0,
   "passes": [
@@ -10,11 +10,6 @@
   "failures": [],
   "errors": [],
   "resources": [],
-  "aborted": [
-    {
-      "url": "http://localhost:4173/assets/game-world.png",
-      "error": "net::ERR_ABORTED"
-    }
-  ],
+  "aborted": [],
   "screenshots": []
 }

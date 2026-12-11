@@ -11,3 +11,36 @@ test('all 120 actions have explicit semantics and only displacement has a dotted
 test('every correct moving action arrives at its selected endpoint; wrong actions never move',()=>{for(const c of campaigns)for(const s of c.scenes){const q=reach(c,s.id),before=getTokenPosition(c,q,landmarks);for(const n of mapActions(s,landmarks)){const next=chooseAction(q,c,n.choice.id),after=getTokenPosition(c,next,landmarks);if(!n.choice.correct||n.kind==='transform')assert.deepEqual(after,before,s.id+'/'+n.choice.id);else {assert.equal(after.x,n.point.x);assert.equal(after.y,n.point.y)}if(n.choice.correct&&n.kind==='membrane')assert.notEqual(tokenCompartment(c,next),tokenCompartment(c,q))}}});
 test('absorption and intracellular scenes use enlarged compartment diagrams',()=>{for(const c of campaigns)for(const s of c.scenes){if(s.location==='enterocyte'||s.id==='fa-micelle')assert.equal(mapContext(s).kind,'absorption');if(s.location==='cell')assert.equal(mapContext(s).kind,'cell')}const c=campaigns.find(x=>x.id==='fat'),q=reach(c,'fa-micelle'),next=chooseAction(q,c,'components');assert.equal(tokenCompartment(c,q),'intestinal-lumen');assert.equal(tokenCompartment(c,next),'enterocyte-cytosol')});
 test('lipid unloading distinguishes delivered fatty acids from particle remnants',()=>{const c=campaigns.find(x=>x.id==='fat'),q=chooseAction(reach(c,'fa-lpl'),c,'lpl'),html=render(c,q);assert.ok(html.includes('Жирные кислоты'));assert.ok(html.includes('Остаток хиломикрона'));assert.ok(html.includes(`--ex:${landmarks.cell.x}%`));assert.ok(html.includes(`--ex:${landmarks.liver.x}%`))});
+
+test('all moving paths end at the selected point, including non-default landmarks',()=>{
+ for(const c of campaigns)for(const s of c.scenes)for(const n of mapActions(s,landmarks)){
+  if(n.kind==='transform')continue;
+  const coordinates=choicePath(s,n.choice,landmarks,n.point).match(/-?\d+(?:\.\d+)?/g).map(Number);
+  assert.deepEqual(coordinates.slice(-2),[n.point.x*10,n.point.y*6],`${s.id}/${n.choice.id}`);
+ }
+});
+test('history is read-only and shows the previous choice instead of advancing',()=>{
+ const c=campaigns[0],q=chooseAction(createQuest(c.id),c,'amylase');
+ const html=renderQuestMap({campaign:c,quest:q,review:true,landmarks,symbol:()=>'',escape:String});
+ assert.ok(html.includes('Ранее выбранное действие'));
+ assert.ok(!html.includes('data-action="next"'));
+ assert.ok(!html.includes('data-choice='));
+ assert.ok(html.includes('draggable="false"'));
+});
+test('anatomical structures and local secretions are explicitly named',()=>{
+ const c=campaigns[0],html=render(c,reach(c,'st-amylase'));
+ for(const name of ['Поджелудочная железа','Двенадцатиперстная','Тощая кишка','Подвздошная кишка','Толстая кишка'])assert.ok(html.includes(name),name);
+ assert.ok(html.includes('data-secretion="pancreatic"'));
+ const fat=campaigns.find(c=>c.id==='fat'),bile=render(fat,reach(fat,'fa-bile'));
+ assert.ok(bile.includes('Жёлчный пузырь'));
+ assert.ok(bile.includes('data-secretion="bile"'));
+ assert.ok(render(c,reach(c,'st-portal')).includes('Воротная вена'));
+ assert.ok(render(c,reach(c,'st-entry')).includes('Ядро'));
+});
+test('cellular outcomes distinguish parallel products and omit unsupported continuation in history',()=>{
+ for(const c of campaigns){const q=chooseAction(reach(c,c.scenes.at(-1).id),c,'energy'),html=render(c,q);
+  assert.ok(html.includes('qmap-cell-fate'));
+  assert.ok(html.includes('<ul class="qmap-fate-steps">'));
+  assert.ok(html.includes('CO₂'));
+ }
+});

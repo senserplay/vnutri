@@ -18,3 +18,29 @@ body.quest-mode{margin:0}.q-intro-art img{width:100%;height:100%;object-fit:cove
 .q-glossary{max-width:760px;margin:20px 0;color:#c0d1cd}.q-glossary summary{cursor:pointer;color:#e8c68c;padding:8px 0}.q-glossary dl{margin:10px 0}.q-glossary dl div{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:10px 0;border-top:1px solid #355452}.q-glossary dt{font-weight:700;color:#f4eee1}.q-glossary dd{margin:0;line-height:1.6;font-size:14px}.q-learning-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:26px}.q-learning-actions>span{color:#a9bfbb;font-size:12px}.q-theory-link{margin-top:18px}.q-theory .q-scene-title{margin-top:14px}.q-theory .q-location{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:700px){.q-briefing{display:block}.q-briefing-art{min-height:170px;height:170px}.q-briefing-art:after{background:linear-gradient(0deg,#102b32,transparent)}.q-briefing-copy{padding:10px 22px 32px}.q-lesson-chain{display:grid;grid-template-columns:1fr 1fr}.q-lesson-chain li{padding:12px 12px 12px 0}.q-glossary dl div{grid-template-columns:1fr;gap:4px}.q-learning-actions{gap:14px}.q-lesson-prose{font-size:15px}}
 .q-console.q-theory{display:block}.q-theory .q-lesson-chain{max-width:850px}
+
+/* Review is a read-only visit to a completed scene, never a rewind. */
+.q-history-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;min-height:44px;color:#b9c8c6;font-size:.85rem}
+.q-history-controls .q-continue{margin-left:auto;min-height:44px;padding:10px 16px}
+.q-history-controls .q-text-button{min-height:44px}
+.q-console-compact{display:block!important;padding:20px 24px!important}
+.q-console-compact .q-scene-title{font-size:1.15rem;margin:0 0 8px}
+.q-console-compact .q-narrative{max-width:70ch;margin:0 0 12px}
+.q-console-tools{display:flex;gap:20px;flex-wrap:wrap}
+.q-console-tools button{min-height:44px}
+.q-cell-fate{margin:24px 0;padding-top:20px;border-top:1px solid #365058}
+.q-cell-fate h2{font-size:1.2rem;margin:0 0 8px}
+.q-cell-fate>p{color:#b9c8c6;line-height:1.6}
+.q-cell-fate ol{list-style:none;padding:0;counter-reset:fate}
+.q-cell-fate li{position:relative;padding:0 0 18px 36px;counter-increment:fate}
+.q-cell-fate li:before{content:counter(fate);position:absolute;left:0;top:0;color:#f4bd64;font-weight:700}
+.q-cell-fate li strong,.q-cell-fate li span{display:block}
+.q-cell-fate li span{color:#b9c8c6;line-height:1.6;margin-top:4px}
+.q-cell-fate a{color:#f4bd64;text-underline-offset:4px}
+@media(max-width:600px){.q-history-controls{gap:6px 12px}.q-history-controls .q-continue{margin-left:0}.q-console-compact{padding:18px!important}}
+.q-cell-fate ul{list-style:none;padding:0}
+.q-cell-fate ul li:before{content:'·';font-size:1.6rem;line-height:1}
+.q-intro .q-mission-brief{margin-top:22px}
+@media(max-width:760px){.q-intro{padding-top:120px}.q-intro-art{height:310px}.q-intro h1{font-size:54px;margin-bottom:16px}.q-intro .q-intro-subtitle{font-size:23px;margin-bottom:14px}.q-intro .q-intro-description{margin-bottom:18px}.q-intro .q-intro-actions{margin-top:16px}.q-intro .q-mission-brief{margin-top:22px}}
+.q-primary-next{margin:24px 0}
+body.quest-mode .q-complete .q-primary-next .q-start{color:#102b32}
