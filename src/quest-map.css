@@ -54,9 +54,258 @@
  .qmap-fate-steps{grid-template-columns:1fr;gap:14px}
 }
 /* An offset action still points to its exact map anchor. */
-.qmap-move[data-placement="above"]:before,.qmap-move-group[data-placement="above"]:before,.qmap-move[data-placement="below"]:before,.qmap-move-group[data-placement="below"]:before{content:'';position:absolute;width:1px;height:24px;background:#ddc68d;pointer-events:none}
+.qmap-move[data-placement="above"]:before,.qmap-move-group[data-placement="above"]:before,.qmap-move[data-placement="below"]:before,.qmap-move-group[data-placement="below"]:before{content:'';position:absolute;width:1px;height:var(--leader-length,24px);background:#ddc68d;pointer-events:none}
 .qmap-move[data-placement="above"]:before,.qmap-move-group[data-placement="above"]:before{top:calc(100% + 12px)}
 .qmap-move[data-placement="below"]:before,.qmap-move-group[data-placement="below"]:before{bottom:calc(100% + 12px)}
 .qmap-left[data-placement]:before{right:22px}.qmap-right[data-placement]:before{left:22px}
 /* Layout placement is immediate; only the molecule animates along its route. */
 .quest-mode .qmap-move,.quest-mode .qmap-move-group{transition:background-color .15s,border-color .15s,color .15s}
+
+
+/* Actions remain attached to the map. A compact list offers the same choices. */
+.qmap-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qmap-detail-header .q-board-heading{min-width:0;flex:1}
+.quest-mode .q-answer-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:#f4c36c;color:#102b32;border:0;border-radius:8px;padding:10px 15px;font-size:14px;font-weight:700}
+.q-answer-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:15px 20px;background:#12323a}
+.q-answer-list button{width:100%;min-height:54px}
+.qmap-precise .q-error-toast{position:relative;inset:auto;width:auto;max-height:none;box-shadow:none;margin:0;padding:14px 54px 14px 16px}
+.qmap-precise .q-error-toast.q-error-float{position:absolute;right:12px;width:min(410px,calc(100% - 24px));box-shadow:0 6px 20px #061d2840}
+.qmap-precise .q-error-toast button{height:44px;width:44px;top:2px;right:2px}
+.qmap-precise .q-error-toast p{font-size:14px;margin-top:4px;line-height:1.45}
+.qmap-precise .qmap-organ-labels,.qmap-precise .qmap-secretion{z-index:4}
+.qmap-precise .qmap-organ-label,.qmap-precise .qmap-secretion span{background:#102b32;color:#fff4df;font-size:12px}
+.qmap-precise .qmap-organ-label[data-organ="pancreas"]{left:73%;top:46%}
+.qmap-outcome,.qmap-outcome .q-next{scroll-margin-bottom:16px}
+@media(max-width:760px){
+ .qmap-precise .qmap-detail-header{display:block;padding:12px 14px}
+ .qmap-precise .qmap-detail-header .qmap-question{font-size:14px;line-height:1.4}
+ .quest-mode .q-answer-toggle{margin-top:10px;width:100%}
+ .q-answer-list{grid-template-columns:1fr;padding:12px 14px;gap:8px}
+ .q-answer-list .qmap-choice-label strong,.qmap-reaction .qmap-choice-label strong{font-size:14px}
+ .q-answer-list .qmap-choice-label small{font-size:12px}
+ .qmap-precise .qmap-canvas{height:clamp(340px,49svh,440px)}
+ .qmap-precise[data-surface="absorption"] .qmap-canvas,.qmap-precise[data-surface="cell"] .qmap-canvas{height:clamp(430px,58svh,520px)}
+ .qmap-precise .qmap-organ-label,.qmap-precise .qmap-secretion span{font-size:11px;padding:3px}
+ .qmap-precise .qmap-organ-label[data-organ="pancreas"]{left:77%;top:44%}
+ .qmap-precise .qmap-organ-label[data-organ="duodenum"]{max-width:31%;left:16%}
+ .qmap-precise .qmap-organ-label[data-organ="ileum"]{left:60%;top:85%}
+ .qmap-precise .qmap-organ-label[data-organ="colon"]{left:15%;top:84%}
+ .qmap-precise .qmap-move{width:min(158px,40vw)}
+ .qmap-precise .qmap-move-group{width:min(171px,46vw)}
+ .qmap-precise .qmap-reaction-tools{padding:12px 14px}
+ .qmap-precise .qmap-reaction-heading{margin-bottom:10px}
+ .qmap-precise .qmap-reaction-heading span{font-size:12px}
+ .quest-mode .q-complete{padding:20px 18px}
+ .quest-mode .q-complete h1{font-size:clamp(26px,7vw,34px);line-height:1.13}
+ .quest-mode .q-complete .q-primary-next{margin:14px 0}
+ .quest-mode .q-complete .q-finish-symbol{display:none}
+}
+
+
+/* Keep the last decision within reach as the explanation scrolls. */
+.q-main .q-history-controls{position:sticky;top:0;z-index:35;background:#102b32;margin:0;padding:0 20px;box-shadow:0 1px #365456;min-height:44px}
+.q-history-controls + .q-game-board{scroll-margin-top:44px}
+.q-main .q-history-controls .q-text-button{color:#f9d898}
+.q-main .q-history-controls .q-continue{margin-left:auto}
+.q-main .q-history-controls + .q-game-board :is(button,.q-error-toast){scroll-margin-top:52px}
+.q-study-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:20px 0 0;color:#e3ede8;font:600 14px/1.45 Manrope,sans-serif}
+.q-study-path span{color:#ffc86e}
+.anatomy-key{background:#102e34;border-block:1px solid #33565a;padding:12px 20px;font:500 14px/1.45 Manrope,sans-serif;color:#f3eee1}
+.anatomy-order strong,.anatomy-arrow{color:#f3c679}
+.anatomy-arrow{margin-inline:3px}
+.quest-mode .qmap-precise .qmap-zone,.quest-mode .qmap-precise .qs-boundary{font-size:13px}
+.quest-mode .qmap-precise .qmap-zone small{font-size:12px}
+.quest-mode .qmap-precise .qs-boundary{width:170px}
+.qmap-precise .qmap-organ-label{font-size:13px}
+.qmap-precise .qmap-organ-label[data-organ="stomach"]{top:15%}
+@media(max-width:760px){
+ .quest-mode .q-intro{padding:clamp(52px,10svh,85px) 16px 24px}
+ .quest-mode .q-intro h1{font-size:44px;margin:0 0 8px}
+ .quest-mode .q-intro .q-intro-subtitle{font-size:20px;margin:0 0 8px}
+ .quest-mode .q-intro .q-intro-description{font-size:14px;line-height:1.35;margin:0 0 12px}
+ .quest-mode .q-intro .q-intro-actions{margin-top:10px}
+ .quest-mode .q-intro .q-study-path{font-size:clamp(12px,3.55vw,15px);gap:4px;margin-top:12px}
+ .quest-mode .q-intro-missions .q-campaign{min-height:44px;gap:6px;padding:8px 6px}
+ .q-main .q-history-controls{padding:0 12px;gap:4px 10px}
+ .q-main .q-history-controls>span{order:3;flex:0 0 100%;padding-bottom:4px}
+ .q-main .q-history-controls button{font-size:13px}
+ .q-main .q-history-controls .q-continue{padding-inline:10px}
+ .q-compact-map .qmap-detail-header{display:flex;align-items:flex-start;gap:6px;padding:9px 12px}
+ .q-compact-map .qmap-detail-header .q-board-heading h1{font-size:18px}
+ .q-compact-map .qmap-detail-header .qmap-question{font-size:14px;margin-top:3px}
+ .q-compact-map .compact-score{color:#f8cc77;font-size:13px;white-space:nowrap;line-height:22px}
+ .q-compact-map .q-score,.q-compact-map .q-map-caption{display:none}
+ .q-game-board.q-compact-map[data-surface] .qmap-canvas{height:clamp(208px,33svh,300px)}
+ .q-game-board.q-compact-map[data-surface="absorption"] .qmap-canvas{height:clamp(250px,37svh,324px)}
+ .q-compact-map .qmap-visited{top:var(--y);width:22px;height:22px}
+ .q-compact-map .qmap-visited:before{inset:-9px}
+ .q-compact-map .q-token{width:35px;height:35px}
+ .q-compact-map .q-token>svg{width:23px;height:23px}
+ .q-compact-map .qmap-traveler{top:var(--y)}
+ .q-compact-map .qmap-option-path{stroke-width:2}
+ .q-compact-map .qmap-option-shadow{stroke-width:5}
+ .q-route-pin,.anatomy-pin,.anatomy-entry b{display:inline-grid;place-items:center;min-width:20px;height:20px;font:700 12px/1 Manrope,sans-serif}
+ .q-route-pin,.anatomy-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+ .q-route-pin{background:#ffcf77;color:#102b32;border-radius:20px;box-shadow:0 0 0 2px #142c32;z-index:9;padding:0 4px;white-space:nowrap}
+ .anatomy-pin,.anatomy-entry b{border-radius:4px;color:#edfff8;background:#12484b;border:1px solid #94d8c6}
+ .anatomy-key{padding:7px 12px;font-size:13px;line-height:1.3}
+ .anatomy-glands{display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:6px}
+ .anatomy-order{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:center}
+ .anatomy-order strong{font-size:12px;display:block;flex-basis:100%}
+ .anatomy-entry{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+ .anatomy-entry b{min-width:17px;height:17px;font-size:11px}
+ .anatomy-arrow{margin:0}
+ .q-compact-map .qmap-organ-label{font-size:13px;padding:3px 5px}
+ .q-compact-map .qmap-organ-label[data-organ="blood"]{left:89%;top:46%}
+ .q-compact-map .qmap-organ-label[data-organ="lymph"]{left:91%;top:91%}
+ .q-compact-map .qmap-organ-label[data-organ="liver"]{left:17%;top:25%}
+ .q-compact-map .qmap-organ-label[data-organ="mouth"]{left:29%;top:9%}
+ .q-compact-map .qmap-organ-label[data-organ="stomach"]{top:11%;left:81%}
+ .q-compact-map .qmap-secretion span{max-width:49%;left:25%;top:11%;font-size:12px;line-height:1.25}
+ .quest-mode .q-compact-map .qs-boundary{font-size:12px;width:47%;line-height:1.25;top:1%;padding:4px 2px}
+ .quest-mode .q-compact-map .qs-apical{left:25%;border-bottom:2px solid #e8ab85}
+ .quest-mode .q-compact-map .qs-basolateral{left:75%;border-bottom:2px solid #9ed5cc}
+ .quest-mode .q-compact-map .qmap-zone{font-size:13px;padding:3px 5px}
+ .quest-mode .q-compact-map .qmap-zone small{font-size:12px}
+ .quest-mode .q-compact-map .qs-lumen{top:19%;left:16%}
+ .quest-mode .q-compact-map .qs-enterocyte{top:17.5%;left:50%;line-height:1.2;padding:2px 4px}
+ .quest-mode .q-compact-map .qs-enterocyte small{display:none}
+ .quest-mode .q-compact-map .qs-blood{top:19%;left:84%}
+ .quest-mode .q-compact-map .qs-lymph{top:86%;left:84%}
+ .quest-mode .q-compact-map .qs-nucleus-label{top:85%;left:49%}
+ .quest-mode .q-compact-map .qs-extracellular{top:22%;left:18%}
+ .quest-mode .q-compact-map .qs-cytosol{top:2%;left:75%}
+ .quest-mode .q-compact-map .qs-mito-label{top:85%;left:81%}
+ .quest-mode .q-compact-map .qs-ribosome-label{top:85%;left:40%}
+ .q-compact-actions{display:grid;grid-template-columns:1fr;padding:9px 12px 12px;gap:6px;background:#102c32;border-top:1px solid #365456}
+ .q-compact-actions .qmap-choice{width:100%;padding:6px 10px;min-height:48px;box-shadow:none}
+ .q-compact-actions .qmap-choice-label{display:flex;align-items:center;gap:8px;width:100%}
+ .q-compact-actions .qmap-choice-label small{order:2;width:70px;flex-shrink:0;text-align:right;font-size:12px;margin:0;line-height:1.25}
+ .q-compact-actions .qmap-choice-label strong{flex:1;font-size:14px;line-height:1.32}
+}
+
+@media(min-width:761px){
+ .quest-mode .qmap-precise .qs-nucleus-label{left:57%;top:86%}
+ .qmap-precise .qmap-organ-label[data-organ="mouth"]{left:44%;top:7%}
+ .qmap-precise .qmap-organ-label[data-organ="liver"]{top:29%}
+ .qmap-precise .qmap-organ-label[data-organ="lymph"]{left:91%;top:75%}
+}
+
+@media(min-width:1000px) and (max-height:850px){
+ .qmap-precise .qmap-detail-header{padding:10px 20px}
+ .qmap-precise .qmap-detail-header .q-board-heading h1{font-size:21px}
+ .qmap-precise .qmap-reaction-tools{padding:10px 18px}
+ .qmap-precise .qmap-reaction-heading{margin-bottom:7px}
+ .qmap-precise .qmap-reaction-heading :is(strong,span){display:inline;margin-right:8px}
+ .qmap-precise .anatomy-key{padding:6px 18px;font-size:13px}
+ .q-game-board.qmap-precise[data-surface] .qmap-canvas{height:clamp(435px,60svh,510px)}
+}
+
+/* Keep the introduction readable and the next action in reach. */
+.quest-mode .q-briefing-copy{min-width:0}
+.quest-mode .q-briefing .q-lesson-lead{color:#ffda90;font-size:14px;line-height:1.55}
+.quest-mode .q-briefing .q-learning-actions{position:sticky;bottom:0;background:#102b32;padding:12px 0;box-shadow:0 -1px #39585c;z-index:2}
+.quest-mode .q-briefing-copy :is(button,summary){scroll-margin-bottom:90px}
+@media(max-width:950px){
+ .quest-mode .q-briefing{grid-template-columns:minmax(0,1fr)}
+ .quest-mode .q-briefing-art{height:clamp(76px,13svh,126px);min-height:0}
+ .quest-mode .q-briefing-copy{padding:8px 18px 20px}
+ .quest-mode .q-briefing-copy h1{margin:10px 0;font-size:26px}
+ .quest-mode .q-briefing .q-learning-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ .quest-mode .q-briefing .q-learning-actions .q-start{padding:11px 15px}
+ .quest-mode .q-briefing .q-learning-actions .q-text-button{font-size:13px;min-height:44px}
+ .quest-mode .q-briefing .q-lesson-prose p{font-size:15px;line-height:1.55}
+}
+@media(max-width:760px){
+ .quest-mode .q-intro .q-study-path{column-gap:4px;line-height:1.4;font-size:clamp(12px,3.25vw,14px)}
+ .quest-mode .q-intro .q-intro-actions{gap:6px 10px}
+ .quest-mode .q-intro .q-intro-actions .q-continue{font-size:13px;padding:9px 14px;min-height:44px}
+}
+@media(max-height:490px){.quest-mode .q-briefing .q-learning-actions{position:static}}
+
+/* Follow the selected portion into the cell. Only actual transfers have a path. */
+.q-cell-track{display:block;color:#ffda90;font:600 13px/1.35 Manrope,sans-serif;margin:0 0 4px}
+.q-product-symbol{font:800 13px/1 Manrope,sans-serif;color:#102b32}
+.qmap-before-after .q-product-symbol{color:#ffdc8a}
+.quest-mode .q-blood-map{background:#023038 url(../assets/game-world-v2.webp) 0 0/515% 540% no-repeat}
+.q-blood-map .q-atlas-capillary,.q-blood-map .q-atlas-bowel{position:absolute;display:block;pointer-events:none}
+.q-blood-map .q-atlas-capillary{left:0;top:36%;width:32%;height:32%;background:url(../assets/enterocyte-world.webp) right 34%/375% 409% no-repeat;mask-image:linear-gradient(to right,#000 69%,transparent 99%)}
+.q-blood-map .q-atlas-bowel{left:40%;top:58%;width:57%;height:44%;background:url(../assets/game-world-v2.webp) 48% 100%/159% 211% no-repeat;mask-image:radial-gradient(ellipse 52% 73% at 50% 79%,#000 73%,transparent 99%)}
+.q-blood-target,.q-blood-source{position:absolute;transform:translate(-50%,-50%);color:#fff4df;font:600 clamp(13px,1.08vw,16px)/1.35 Manrope,sans-serif;background:#102b32ed;border-radius:4px;padding:4px 7px;text-align:center;max-width:31%}
+.q-blood-target[data-organ="lungs"]{left:12%;top:19%}
+.q-blood-target[data-organ="kidneys"]{left:86%;top:53%}
+.q-blood-target[data-organ="intestine"]{left:41%;top:86%}
+.q-blood-source{left:16%;top:80%;max-width:28%}
+.qmap-precise[data-surface="circulation"] .q-score{left:55%;right:auto}
+.qmap-precise:not([data-cell-step="0"]) .qmap-option-path{stroke:#fff1b7;stroke-width:3;stroke-dasharray:6 8}
+.qmap-precise:not([data-cell-step="0"]) .qmap-option-shadow{stroke-width:7;stroke-dasharray:none;opacity:.72}
+.qmap-precise:not([data-cell-step="0"]).qmap-resolved .qmap-option-path{stroke:#ffce6c;stroke-width:4}
+
+@media(min-width:761px){
+ .qmap-precise[data-atlas] .q-route-pin{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);background:#ffd07e;color:#132b31;border-radius:50%;width:30px;height:30px;font-weight:700;z-index:6}
+ .qmap-precise[data-atlas] .q-compact-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 20px}
+ .qmap-precise:not([data-cell-step="0"])[data-surface] .qmap-canvas{height:clamp(324px,51svh,510px)}
+ .qmap-precise:not([data-cell-step="0"]) .qmap-reaction-tools{padding:10px 18px 14px}
+ .qmap-precise:not([data-cell-step="0"]) .qmap-reaction-heading{margin-bottom:8px}
+}
+@media(max-width:760px){
+ .qmap-precise .q-cell-track{font-size:12px}
+ .qmap-precise[data-surface="circulation"] .q-blood-target{padding:3px}
+ .qmap-precise[data-surface="circulation"] .q-blood-source{font-size:13px}
+}
+
+.quest-mode [data-atlas][data-surface="cell"] .qs-ribosome-label{top:85%;left:44%}
+
+.quest-mode [data-atlas][data-surface="cell"] .qs-cytosol small{display:none}
+.quest-mode [data-atlas][data-surface="cell"] .qs-cytosol{left:60%;top:4%}
+.quest-mode .qmap-precise .qs-bile-out,.quest-mode .qmap-precise .qs-gut-out{left:16%;top:20%;font:500 12px/1.2 Manrope,sans-serif}
+.quest-mode .qmap-precise .qs-gut-out{top:78%}
+.qs-drop-art,.qs-nucleus-art{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.qs-drop-art{left:80%;top:34%;width:17%;height:28%;border-radius:49% 53% 48% 51%;
+ background:radial-gradient(ellipse at 29% 26%,#ffe4a8 2%,#fcc36dce 18%,#f29336ba 43%,#c96829e8 66%,#793919 82%),url(../assets/cell-world.webp) 93% 87%/380% 380%;box-shadow:inset 2px 2px 3px #ffd47580,0 6px 12px #29120f90}
+.qs-nucleus-art{left:48%;top:31%;width:16%;height:28%;border-radius:52%;background:url(../assets/enterocyte-world.webp) 55.8% 82%/780% 406%}
+.quest-mode .qmap-precise .qs-nucleus-key{left:38%;top:28%}
+.quest-mode .qmap-precise .qs-drop-key{left:83%;top:13%}
+@media(max-width:760px){.quest-mode [data-atlas][data-stage="cell-lipid-drop"][data-surface="cell"] .qs-cytosol{left:60%;top:0}}
+.quest-mode [data-stage="cell-lipid-drop"] .q-score{left:1%;top:1%;right:auto;padding:2px 6px}
+@media(min-width:761px){
+ .quest-mode [data-atlas][data-surface="cell"] .qs-apical{left:28%}
+ .quest-mode [data-atlas] .q-route-pin{box-shadow:0 0 0 2px #142c32}
+}
+
+@media(min-width:1200px){
+ .quest-mode [data-atlas] .qmap-canvas{max-width:clamp(875px,137svh,1350px);margin-inline:auto}
+}
+
+@media(max-width:355px){
+ .quest-mode [data-stage="cell-lipid-drop"] .qs-extracellular{top:48%}
+ .quest-mode [data-stage="cell-lipid-drop"] .qs-drop-key{left:80%}
+ .quest-mode [data-stage="cell-lipid-drop"] .qs-apical{width:44%;left:23%}
+}
+/* A numbered action stays at the token; the connectors are not travel. */
+.qmap-precise[data-local-map] .q-action-link{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);z-index:6;width:44px;height:44px;background:none;border:none;padding:0;box-shadow:none}
+.qmap-precise[data-local-map] .q-action-link:focus-visible{outline:2px solid #fff1bc;outline-offset:1px;border-radius:8px}
+.qmap-precise .q-action-link .q-route-pin{display:grid;place-items:center;box-sizing:border-box;position:static;transform:none;width:29px;height:29px;border-radius:7px;background:#ffcf77;color:#102b32;box-shadow:0 0 0 2px #142c32;font:700 15px/1 Manrope,sans-serif}
+.qmap-precise .q-action-link:is(:hover,:focus-visible) .q-route-pin,.qmap-resolved .q-action-link .q-route-pin{background:#ffedbb;box-shadow:0 0 0 2px #0f292f,0 0 0 4px #ffcd73}
+.q-action-name{display:none}
+.quest-mode [data-local-map] .qs-cytosol{left:65%;top:3%}
+.quest-mode [data-local-map] .qs-cytosol small{display:none}
+.quest-mode [data-local-map] .qs-ribosome-label{top:85%;left:46%}
+.quest-mode [data-local-map] .qs-mito-label{top:85%;left:80%}
+.qmap-precise[data-local-map] .qmap-change-badge{display:none}
+.qmap-precise[data-local-map] .qmap-option-path{stroke-width:3;stroke-dasharray:5 7}
+.qmap-precise[data-local-map] .qmap-option-shadow{stroke-width:6}
+@media(min-width:1000px){
+ .quest-mode [data-local-map] .qs-apical{left:26%}
+ .qmap-precise .q-action-name{display:block;position:absolute;white-space:nowrap;bottom:calc(100% - 3px);color:#fff3d4;background:#0d2830ed;padding:4px 8px;border-radius:5px;font:600 13px/1.35 Manrope,sans-serif}
+ .quest-mode [data-local-map] .q-action-link.is-side .q-action-name{bottom:auto;right:100%}
+}
+@media(max-width:760px){
+ .qmap-precise .q-action-link .q-route-pin{width:24px;height:24px;font-size:13px;border-radius:6px}
+ .quest-mode [data-local-map] .qs-cytosol{left:72%;top:5%}
+ .quest-mode [data-local-map] .qmap-option-path{stroke-width:2.5;stroke-dasharray:4 6}
+ .qmap-precise .q-cell-track{font-size:12px}
+}
+
+.quest-mode .qmap-precise[data-local-map] .qmap-canvas button[data-map-choice]{pointer-events:auto;cursor:pointer}
+.quest-mode .qmap-precise[data-local-map] .qmap-canvas button[data-map-choice]:hover{transform:translate(-50%,-50%)}

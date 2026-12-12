@@ -1,3 +1,4 @@
+import {cellSteps} from '../src/cell-journey.js';
 /** Map action semantics: run with npm start and PLAYWRIGHT_MODULE pointing to Playwright. */
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -21,7 +22,7 @@ for(const [device,viewport]of [['desktop',{width:1440,height:1000}],['mobile',{w
  for(const c of campaigns){
   try{
    await page.goto(base);await page.evaluate(()=>localStorage.clear());await page.reload();await page.waitForLoadState('networkidle');await page.locator(`[data-campaign="${c.id}"]`).click();await action('start');await learn();
-   for(const [i,s]of c.scenes.entries()){
+   for(const [i,s]of [...c.scenes,...cellSteps(c.id,c.scenes.at(-1).choices.find(x=>x.correct).ending.id)].entries()){
     await learn();const label=`${device}/${s.id}`;
     assert.equal(await page.locator('.qmap-local-actions').count(),0,`${label} local panel remains`);
     assert.equal(await page.locator('[data-choice]').count(),s.choices.length,`${label} choices count`);

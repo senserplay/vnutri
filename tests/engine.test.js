@@ -110,3 +110,15 @@ test('shuffle preserves membership and leaves the original untouched', () => {
   const original = ['A', 'B', 'C', 'D']; const result = shuffle(original);
   assert.deepEqual([...result].sort(), original); assert.deepEqual(original, ['A', 'B', 'C', 'D']); assert.notEqual(result, original);
 });
+
+test('quiz review is opt-in, preserved on reload and absent in older saves',()=>{
+ const store=memory(null),state=createInitialState();
+ state.answers.q1=1;
+ delete state.quizChecked;
+ saveState(store,state);
+ assert.equal(loadState(store).quizChecked,false);
+ assert.equal(loadState(store).answers.q1,1);
+ state.quizChecked=true;
+ saveState(store,state);
+ assert.equal(loadState(store).quizChecked,true);
+});

@@ -1,11 +1,13 @@
+import {cellSteps} from '../src/cell-journey.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {campaigns} from '../src/quest-data.js';
 import {QUEST_STORAGE_KEY,createQuest,chooseAction,advanceQuest,resetQuest,questSummary,loadQuest,saveQuest} from '../src/quest-engine.js';
 const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)}};
-const solve=(campaign,ending)=>{let state=createQuest(campaign.id);for(const scene of campaign.scenes){let choice=scene.choices.find(c=>c.ending?.id===ending)||scene.choices.find(c=>c.correct);state=chooseAction(state,campaign,choice.id);state=advanceQuest(state,campaign);}return state;};
+const fullPath=(c,ending=c.scenes.at(-1).choices.find(x=>x.correct).ending.id)=>[...c.scenes,...cellSteps(c.id,ending)];
+const solve=(campaign,ending)=>{let state=createQuest(campaign.id);for(const scene of fullPath(campaign,ending)){let choice=scene.choices.find(c=>c.ending?.id===ending)||scene.choices.find(c=>c.correct);state=chooseAction(state,campaign,choice.id);state=advanceQuest(state,campaign);}return state;};
 
-test('five campaigns have six to nine playable, explained scenes',()=>{
+test('five campaigns have six to nine base scenes before their three branch steps',()=>{
  assert.deepEqual(campaigns.map(c=>c.id),['starch','lactose','sucrose','protein','fat']);
  for(const c of campaigns){assert.ok(c.scenes.length>=6&&c.scenes.length<=9);assert.equal(new Set(c.scenes.map(s=>s.id)).size,c.scenes.length);
   for(const s of c.scenes){assert.equal(s.choices.length,3);assert.equal(new Set(s.choices.map(x=>x.id)).size,3);assert.ok(s.choices.some(x=>x.correct));assert.ok(s.choices.some(x=>!x.correct));for(const field of ['id','location','title','narrative','form','challenge','resultForm','success'])assert.ok(s[field]);for(const choice of s.choices)assert.ok(choice.feedback.length>30);}
@@ -14,8 +16,8 @@ test('five campaigns have six to nine playable, explained scenes',()=>{
 for(const campaign of campaigns){
  test(`${campaign.id}: every scene can be completed and never rewards a repeated success`,()=>{
   let state=createQuest(campaign.id);
-  for(const scene of campaign.scenes){const input=JSON.stringify(state);const correct=scene.choices.find(c=>c.correct);const next=chooseAction(state,campaign,correct.id);assert.equal(JSON.stringify(state),input);assert.equal(next.status,'resolved');assert.equal(next.form,correct.resultForm||scene.resultForm);assert.strictEqual(chooseAction(next,campaign,correct.id),next);state=advanceQuest(next,campaign);}
-  assert.equal(state.status,'complete');assert.equal(state.score,campaign.scenes.length*100);assert.equal(state.completed.length,campaign.scenes.length);assert.equal(questSummary(state,campaign).percent,100);assert.strictEqual(advanceQuest(state,campaign),state);
+  for(const scene of fullPath(campaign)){const input=JSON.stringify(state);const correct=scene.choices.find(c=>c.correct);const next=chooseAction(state,campaign,correct.id);assert.equal(JSON.stringify(state),input);assert.equal(next.status,'resolved');assert.equal(next.form,correct.resultForm||scene.resultForm);assert.strictEqual(chooseAction(next,campaign,correct.id),next);state=advanceQuest(next,campaign);}
+  assert.equal(state.status,'complete');assert.equal(state.score,fullPath(campaign).length*100);assert.equal(state.completed.length,fullPath(campaign).length);assert.equal(questSummary(state,campaign).percent,100);assert.strictEqual(advanceQuest(state,campaign),state);
  });
  test(`${campaign.id}: all final alternatives remain biologically valid and produce distinct endings`,()=>{
   const endings=campaign.scenes.at(-1).choices.filter(c=>c.correct);assert.equal(endings.length,2);
@@ -23,7 +25,7 @@ for(const campaign of campaigns){
  });
  test(`${campaign.id}: saves restore between decisions, after success, and at completion`,()=>{
   const store=memory();let state=createQuest(campaign.id);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);
-  for(const scene of campaign.scenes){const wrong=scene.choices.find(c=>!c.correct);state=chooseAction(state,campaign,wrong.id);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);state=chooseAction(state,campaign,scene.choices.find(c=>c.correct).id);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);state=advanceQuest(state,campaign);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);}
+  for(const scene of fullPath(campaign)){const wrong=scene.choices.find(c=>!c.correct);state=chooseAction(state,campaign,wrong.id);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);state=chooseAction(state,campaign,scene.choices.find(c=>c.correct).id);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);state=advanceQuest(state,campaign);assert.ok(saveQuest(store,state));assert.deepEqual(loadQuest(store),state);}
  });
 }
 test('wrong choice explains and keeps player at obstacle, with recoverable score',()=>{
@@ -70,7 +72,7 @@ test('history replays completed choices without changing progress, scores or err
   assert.strictEqual(chooseAction(old,c,c.scenes[0].choices.find(x=>x.correct).id),old);
   old.attempts[0].choiceId='mutated';assert.equal(JSON.stringify(live),original);
   const done=solve(c,c.scenes.at(-1).choices.filter(x=>x.correct).at(-1).ending.id);
-  const last=reviewQuest(done,c,c.scenes.length-1);
+  const last=reviewQuest(done,c,done.index);
   assert.equal(last.ending.id,done.ending.id);assert.equal(last.score,done.score);assert.equal(done.status,'complete');
  }
 });

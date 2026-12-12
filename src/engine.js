@@ -78,7 +78,7 @@ export function scoreQuiz(quiz, answers) {
 }
 
 export function createInitialState() {
-  return { version: 1, view: 'learn', routeId: 'starch', branchId: 'energy', stepIndex: 0, sequences: {}, routeResults: {}, answers: {}, experimentResults: {}, reflection: '', reflectionChecked: false };
+  return { version: 1, view: 'learn', routeId: 'starch', branchId: 'energy', stepIndex: 0, sequences: {}, routeResults: {}, answers: {}, quizChecked: false, experimentResults: {}, reflection: '', reflectionChecked: false };
 }
 
 function safeValue(value, depth = 0) {
@@ -121,6 +121,7 @@ function normalizeState(value) {
   initial.sequences = cleanMap(value.sequences, ids => Array.isArray(ids) && ids.length <= 200 && ids.every(validId) ? [...ids] : undefined);
   initial.routeResults = cleanMap(value.routeResults, item => typeof item === 'boolean' || isRecord(item) ? safeValue(item) : undefined);
   initial.answers = cleanMap(value.answers, item => Number.isInteger(item) && item >= 0 && item < 100 ? item : undefined);
+  initial.quizChecked = value.quizChecked === true;
   initial.experimentResults = cleanMap(value.experimentResults, item => typeof item === 'boolean' || isRecord(item) || (Number.isInteger(item) && item >= 0 && item < 100) ? safeValue(item) : undefined);
   initial.reflection = typeof value.reflection === 'string' ? value.reflection.slice(0, 10000) : '';
   initial.reflectionChecked = value.reflectionChecked === true;

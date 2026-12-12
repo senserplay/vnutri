@@ -1,25 +1,33 @@
+import {questCampaign,questLength} from './quest-engine.js';
+import {termHelp} from './terms.js';
 import {actionSpecs,sceneCompartments} from './quest-actions.js';
-import {sceneSurface} from './quest-scenes.js';
-import {getCellFate} from './metabolism.js';
+import {sceneSurface,anatomyLegend} from './quest-scenes.js';
 // Spatial quest presentation. Anchors describe where an action happens;
 // destinations are used only when the action actually moves the selected portion.
-function choiceDestination(scene,choice){return actionSpecs[scene.id]?.[choice.id]?.destination||null}
+const specsFor=scene=>scene.specs||actionSpecs[scene.id];
+const sideFor=scene=>scene.cellStep&&!scene.route?'tissue-cytosol':sceneCompartments[scene.id];
+function choiceDestination(scene,choice){return specsFor(scene)?.[choice.id]?.destination||null}
 export function mapContext(scene,quest={}){
   const view=sceneSurface(scene,quest);return view;
 }
 const compartmentNames={'intestinal-lumen':'Просвет кишки','enterocyte-cytosol':'Внутри энтероцита','villus-blood':'Кровь ворсинки','villus-lymph':'Лимфа','tissue-exterior':'Снаружи клетки','tissue-cytosol':'Внутри клетки'};
 const siteName={mouth:'Во рту',stomach:'В желудке',intestine:'В тонкой кишке',enterocyte:'В энтероците',blood:'У капилляра ткани',liver:'В печени',lymph:'В лимфе',cell:'В клетке ткани'};
 function compartmentPoint(side,view){if(view.kind==='body')return null;const coords=view.kind==='cell'?{'tissue-exterior':[20,50],'tissue-cytosol':[60,50]}:{'intestinal-lumen':[20,50],'enterocyte-cytosol':[50,50],'villus-blood':[80,35],'villus-lymph':[80,75]};const p=coords[side];return p?{x:p[0],y:p[1],name:compartmentNames[side]}:null}
-function initialPoint(scene,landmarks){const view=mapContext(scene);return compartmentPoint(sceneCompartments[scene.id],view)||points(landmarks)[scene.location]}
-export function tokenCompartment(campaign,quest){const s=sceneOf(campaign,quest),spec=actionSpecs[s.id]?.[quest.feedback?.choiceId];return (quest.status==='resolved'&&quest.feedback?.correct?(spec?.sideAfter||spec?.destination):null)||sceneCompartments[s.id]||s.location}
-function targetPoint(scene,choice,landmarks){const view=mapContext(scene),spec=actionSpecs[scene.id][choice.id],index=scene.choices.indexOf(choice);const point=compartmentPoint(spec.sideAfter,view)||(view.landmarks||points(landmarks))[spec.destination]||initialPoint(scene,landmarks);return spec.kind==='membrane'&&view.kind!=='body'&&['enterocyte-cytosol','tissue-cytosol'].includes(spec.sideAfter)?{...point,y:30+index*20}:point}
+function initialPoint(scene,landmarks){const view=mapContext(scene);if(scene.route)return view.landmarks.blood;if(scene.organelleRoute)return {x:62,y:49,name:'Цитозоль'};return compartmentPoint(sideFor(scene),view)||points(landmarks)[scene.location]}
+export function tokenCompartment(campaign,quest){const s=sceneOf(campaign,quest),spec=specsFor(s)?.[quest.feedback?.choiceId];return (quest.status==='resolved'&&quest.feedback?.correct?(spec?.sideAfter||spec?.destination):null)||sideFor(s)||s.location}
+function targetPoint(scene,choice,landmarks){const view=mapContext(scene),spec=specsFor(scene)[choice.id],index=scene.choices.indexOf(choice);const point=compartmentPoint(spec.sideAfter,view)||(view.landmarks||points(landmarks))[spec.destination]||initialPoint(scene,landmarks);return spec.kind==='membrane'&&view.kind!=='body'&&['enterocyte-cytosol','tissue-cytosol'].includes(spec.sideAfter)?(view.kind==='absorption'?{...point,x:40,y:35+index*15}:{...point,y:30+index*20}):point}
 function points(landmarks){return {...landmarks,pancreas:{x:56,y:51,name:'Поджелудочная железа'}};}
-function sceneOf(campaign,quest){return campaign.scenes[Math.max(0,Math.min(quest.index,campaign.scenes.length-1))];}
-function resultPoint(campaign,quest,landmarks){const scene=sceneOf(campaign,quest),choice=scene.choices.find(c=>c.id===quest.feedback?.choiceId);if(quest.status==='resolved'&&choice?.correct&&actionSpecs[scene.id][choice.id].kind!=='transform')return targetPoint(scene,choice,landmarks);return initialPoint(scene,landmarks)}
+function sceneOf(campaign,quest){return questCampaign(campaign,quest).scenes[quest.index]}
+function resultPoint(campaign,quest,landmarks){const scene=sceneOf(campaign,quest),choice=scene.choices.find(c=>c.id===quest.feedback?.choiceId);if(quest.status==='resolved'&&choice?.correct&&specsFor(scene)[choice.id].kind!=='transform')return targetPoint(scene,choice,landmarks);return initialPoint(scene,landmarks)}
 export function getTokenPosition(campaign,quest,landmarks){return resultPoint(campaign,quest,landmarks);}
 export function renderFormGlyph(campaign,form,symbol,size=30){
+ if(/^(CO₂|Мочевина)/.test(form))return `<b class="q-product-symbol">${form.startsWith('CO₂')?'CO₂':'N'}</b>`;
+ if(/^(Энергия для работы|Работа клетки|Топливо для самой)/.test(form))return renderFormGlyph(campaign,'АТФ',symbol,size);
+ if(/(Фермент работает|белковая цепь|Материал для нового белка)/.test(form))return symbol('protein',size);
+ if(/Триглицерид|липидной капле/.test(form))return symbol('fat',size);
   let kind=campaign.id;
-  if(/АТФ|углеродные скелеты/i.test(form))kind='atp';
+  if(/АТФ/i.test(form))kind='atp';
+ else if(/Пируват|Ацетил-КоА|Углеродный скелет|Продукты окисления/i.test(form))kind='fragments';
   else if(/гликоген/i.test(form))kind='glycogen';
   else if(/хиломикрон/i.test(form))kind='chylomicron';
   else if(/собственный белок/i.test(form))kind='protein';
@@ -81,8 +89,14 @@ function effects(campaign,quest,landmarks,escape){
   const p=resultPoint(campaign,quest,landmarks),all=points(landmarks);
   return `<div class="qmap-effects qmap-effect-${effect.kind}" aria-hidden="true">${effect.products.map(([name,target],i)=>{const end=target?all[target]:{x:Math.min(84,Math.max(18,p.x+(i?14:-14))),y:Math.min(85,Math.max(22,p.y+15))};return `<span class="qmap-product" style="--sx:${p.x}%;--sy:${p.y}%;--ex:${end.x}%;--ey:${end.y}%;--delay:${i*.25}s"><i></i><b>${escape(name)}</b></span>`}).join('')}</div><div class="qmap-effect-caption"><strong>${escape(effect.title)}</strong><span>${escape(effect.text)}</span></div>`;
 }
-export function mapActions(scene,landmarks){return scene.choices.map((choice,index)=>{const spec=actionSpecs[scene.id][choice.id];return {choice,index,...spec,point:spec.kind==='transform'?initialPoint(scene,landmarks):targetPoint(scene,choice,landmarks)}})}
-export function choicePath(scene,choice,landmarks,target){const all=points(landmarks),spec=actionSpecs[scene.id][choice.id];if(spec.kind==='transform')return '';const view=mapContext(scene),from=initialPoint(scene,landmarks),to=target||targetPoint(scene,choice,landmarks);if(view.kind!=='body')return `M ${from.x*10} ${from.y*6} C ${(from.x+to.x)*5} ${from.y*6} ${(from.x+to.x)*5} ${to.y*6} ${to.x*10} ${to.y*6}`;return routeCurve(scene.location,spec.destination,all,to)}
+export function mapActions(scene,landmarks){return scene.choices.map((choice,index)=>{const spec=specsFor(scene)[choice.id];return {choice,index,...spec,point:spec.kind==='transform'?initialPoint(scene,landmarks):targetPoint(scene,choice,landmarks)}})}
+export function choicePath(scene,choice,landmarks,target){const all=points(landmarks),spec=specsFor(scene)[choice.id];if(spec.kind==='transform')return '';const view=mapContext(scene),from=initialPoint(scene,landmarks),to=target||targetPoint(scene,choice,landmarks);if(scene.organelleRoute){
+ const bend={ribosome:'547 286 541 377',bile:'518 200 345 221',gut:'445 289 450 449',nucleus:'606 178 548 222',drop:'704 289 707 191'}[spec.destination];
+ return `M ${from.x*10} ${from.y*6} C ${bend} ${to.x*10} ${to.y*6}`;
+}if(scene.route){
+ const control={lungs:'289 289 286 136',kidneys:'385 364 552 221',intestine:'290 409 410 458'}[spec.destination];
+ return `M ${from.x*10} ${from.y*6} C ${control} ${to.x*10} ${to.y*6}`;
+}if(view.kind!=='body')return `M ${from.x*10} ${from.y*6} C ${(from.x+to.x)*5} ${from.y*6} ${(from.x+to.x)*5} ${to.y*6} ${to.x*10} ${to.y*6}`;return routeCurve(scene.location,spec.destination,all,to)}
 function routeCurve(location,destination,all,to){
  const from=all[location],pt=p=>`${p.x*10} ${p.y*6}`;
  if(from.x===to.x&&from.y===to.y)return `M ${pt(from)}`;
@@ -95,27 +109,91 @@ function routeCurve(location,destination,all,to){
 }
 function moveButton(n,quest,escape,grouped=false){return `<button class="qmap-choice ${grouped?'qmap-group-choice':'qmap-move'} ${n.point.x>=50?'qmap-left':'qmap-right'} ${quest.feedback?.choiceId===n.choice.id?'qmap-tried':''}" data-choice="${escape(n.choice.id)}" data-action-kind="${n.kind}" data-target-x="${n.point.x}" data-target-y="${n.point.y}" style="--x:${n.point.x}%;--y:${n.point.y}%" aria-label="${n.index+1}. ${escape(n.choice.label)}"><span class="qmap-choice-key">${n.index+1}</span><span class="qmap-choice-label"><small>${n.kind==='membrane'?'Через мембрану':escape(n.point.name||'Переход')}</small><strong>${escape(n.choice.label)}</strong></span></button>`}
 function movingChoices(moves,quest,escape){const groups=Object.values(moves.reduce((all,n)=>{const key=n.point.x+','+n.point.y;(all[key]??=[]).push(n);return all},{}));return groups.map(group=>{if(group.length===1)return moveButton(group[0],quest,escape);const n=group[0];return `<div class="qmap-move-group ${n.point.x>=50?'qmap-left':'qmap-right'} ${n.point.y>70?'qmap-bottom':''}" style="--x:${n.point.x}%;--y:${n.point.y}%" aria-label="Варианты пути к одной точке">${group.map(n=>moveButton(n,quest,escape,true)).join('')}</div>`}).join('')}
-function cellFateMarkup(campaign,quest,escape){
- if(!sceneOf(campaign,quest).id.endsWith('-cell'))return '';
- const fate=getCellFate(campaign.id,quest.ending?.id);if(!fate)return '';
- return `<section class="qmap-cell-fate" aria-label="Что происходит дальше"><h2>${escape(fate.title)}</h2><p>${escape(fate.cell)}</p><${fate.flow==='parallel'?'ul':'ol'} class="qmap-fate-steps">${fate.steps.map(step=>`<li><strong>${escape(step.title)}</strong><span>${escape(step.text)}</span></li>`).join('')}</${fate.flow==='parallel'?'ul':'ol'}><p class="qmap-fate-note">${escape(fate.note)}</p></section>`;
+// Choice connectors are not transport. Their anchors live on the diagram,
+// not in the model's compartments: choosing one never moves the molecule.
+const actionNames={
+ 'cell-glycolysis':['Просвет кишки','Цитозоль','Митохондрия'],
+ 'cell-oxidation':['Ацетил-КоА и переносчики','Желчные кислоты','Хиломикрон'],
+ 'cell-work':['В кровь','В запас','На работу'],
+ 'cell-sugar-units':['Аминокислоты','Жирные кислоты','Остатки глюкозы'],
+ 'cell-sugar-reserve':['В мышце','В плазме крови','В печени'],
+ 'cell-muscle-use':['Выпустить в кровь','Использовать в мышце','Вывести с мочой'],
+ 'cell-lipid-assembly':['Белковая цепь','Глицерольный остов','Крахмал'],
+ 'cell-lipid-release':['Расщепить запас','Перенести в лимфу','Вывести с мочой'],
+ 'cell-enzyme':['Хранить информацию','Ускорить реакцию','Выйти из клетки'],
+ 'cell-reuse':['Вывести с мочой','Вернуть в желудок','Собрать новый белок'],
+ 'cell-separate':['Пищевой белок','Азот','Углеродный скелет']
+};
+function actionConnections(scene,actions){
+ // Only the two place questions point to physical sites. Other markers form
+ // a fan of numbered options in the cytosol, away from the organelles.
+ const layout=scene.id==='cell-glycolysis'?
+   [[18,56,'458 316 386 381'],[79,39,'685 307 713 230'],[78,69,'667 314 647 418']]:
+  scene.id==='cell-sugar-reserve'?
+   [[82,39,'700 309 728 224'],[17,49,'455 239 294 299'],[17,76,'384 302 421 484']]:
+   [[43,32,'533 291 516 177'],[84,39,'692 313 754 213'],[40,66,'514 303 505 408']];
+ return actions.map(n=>{
+  const [x,y,bend]=layout[n.index];
+  return {...n,point:{x,y},name:actionNames[scene.id][n.index],
+    curve:`M ${n.point.x*10} ${n.point.y*6} C ${bend} ${x*10} ${y*6}`};
+ });
 }
-export function renderQuestMap({campaign,quest,learning=false,review=false,landmarks,symbol,escape}){
- const scene=sceneOf(campaign,quest),view=mapContext(scene,quest),token=resultPoint(campaign,quest,landmarks),resolved=quest.status==='resolved',show=!learning&&!resolved&&!review;
+function actionMarkers(actions,resolved,escape){
+ return actions.map(({choice,index,point:{x,y},name})=>{
+  const tag=resolved?'span':'button';
+  const props=resolved?'role="img"':`type="button" data-map-choice="${escape(choice.id)}"`;
+  return `<${tag} class="q-action-link${x===40?' is-side':''}" ${props} aria-label="${index+1}. ${escape(choice.label)}" style="left:${x}%;top:${y}%">
+   <span class="q-route-pin">${index+1}</span><span class="q-action-name">${escape(name)}</span>
+  </${tag}>`;
+ }).join('');
+}
+function drawOptions(scene,paths,landmarks,escape){
+ return paths.map(n=>{
+  const d=n.curve||choicePath(scene,n.choice,landmarks,n.point);
+  return `<path class="qmap-option-shadow" d="${d}"/><path class="qmap-option-path" data-link="${n.curve?'action':'travel'}" data-choice-id="${escape(n.choice.id)}" d="${d}"/>`;
+ }).join('');
+}
+function mapPins(moves){
+ const groups=new Map();
+ for(const {point,index} of moves){
+  const key=point.x+':'+point.y;
+  if(!groups.has(key))groups.set(key,{...point,numbers:[]});
+  groups.get(key).numbers.push(index+1);
+ }
+ return [...groups.values()].map(({x,y,numbers})=>
+  `<span aria-hidden="true" class="q-route-pin" style="left:${x}%;top:${y}%">${numbers.join(' · ')}</span>`).join('');
+}
+function compactActions(nodes,quest,token,escape){
+ const labels={transform:'На месте',travel:'Переход',membrane:'Через мембрану'};
+ return `<section class="q-compact-actions" aria-label="Варианты ответа">${nodes.map(({choice,index,point,kind})=>{
+  const target=kind==='transform'?token:point;
+  return `<button class="qmap-choice ${choice.id===quest.feedback?.choiceId?'qmap-tried':''}" data-choice="${escape(choice.id)}" data-action-kind="${kind}" data-target-x="${target.x}" data-target-y="${target.y}"><span class="qmap-choice-key">${index+1}</span><span class="qmap-choice-label"><small>${labels[kind]}</small><strong>${escape(choice.label)}</strong></span></button>`;
+ }).join('')}</section>`;
+}
+export function renderQuestMap({campaign,quest,compact=false,answerList='',learning=false,review=false,landmarks,symbol,escape}){
+ campaign=questCampaign(campaign,quest);
+ const total=questLength(campaign,quest);
+ const scene=sceneOf(campaign,quest),view=sceneSurface(scene,quest,compact),token=resultPoint(campaign,quest,landmarks),resolved=quest.status==='resolved',show=!learning&&!resolved&&!review;
  const nodes=show?mapActions(scene,landmarks):[],moves=nodes.filter(n=>n.kind!=='transform'),local=nodes.filter(n=>n.kind==='transform');
- const spec=resolved?actionSpecs[scene.id][quest.feedback.choiceId]:null,form=quest.form||scene.form;
- const heading=`<div class="q-board-heading"><span>${escape(campaign.name)} · ${view.kind==='body'?'маршрут':'увеличенная схема'}</span><h1>${escape(view.kind==='body'?token.name:scene.title)}</h1>${show?`<p class="qmap-question">${escape(scene.challenge)}</p>`:''}</div>`;
- return `<div data-stage="${scene.id}" data-surface="${view.kind}" class="q-game-board qmap-board qmap-precise ${resolved?'qmap-resolved':''}"><div class="qmap-detail-header">${heading}</div><div class="qmap-canvas">
+ const spec=resolved?specsFor(scene)[quest.feedback.choiceId]:null,form=quest.form||scene.form;
+ const numbered=compact||scene.route||scene.organelleRoute;
+ const localMap=!!scene.cellStep&&!scene.route&&!scene.organelleRoute;
+ const chosen=scene.cellStep&&resolved?mapActions(scene,landmarks).filter(n=>n.choice.id===quest.feedback.choiceId):null;
+ const paths=localMap?actionConnections(scene,chosen||local):chosen||moves;
+ const heading=`<div class="q-board-heading">${scene.cellStep?`<strong class="q-cell-track">Клеточный финал · ${scene.cellStep}/3 · ${localMap?(resolved?'Действие здесь':'Выбор на месте'):(resolved?'Путь пройден':'Выбор пути')}</strong>`:''}<span>${escape(campaign.name)} · ${view.kind==='body'?'маршрут':'увеличенная схема'}</span><h1>${escape(view.kind==='body'?token.name:scene.title)}</h1>${show?`<p class="qmap-question">${escape(scene.challenge)}</p>`:''}</div>`;
+ return `<div data-stage="${scene.id}" data-cell-step="${scene.cellStep||0}" ${localMap?'data-local-map':''} ${scene.route||scene.organelleRoute?'data-atlas':''} data-surface="${view.kind}" class="q-game-board qmap-board qmap-precise ${compact?'q-compact-map':''} ${resolved?'qmap-resolved':''}"><div class="qmap-detail-header">${heading}${compact?`<span class="compact-score">${quest.score} очк.</span>`:''}${show&&!compact?`<button type="button" class="q-answer-toggle" data-action="answers" aria-expanded="${!!answerList}">${answerList?'Скрыть варианты':'Все '+nodes.length+' варианта'} <span aria-hidden="true">${answerList?'↑':'↓'}</span></button>`:''}</div>${answerList}<div class="qmap-canvas">
  ${view.html}
  ${view.kind==='body'?pathMarkup(routeHistory(campaign,quest,landmarks),landmarks)+[...new Set(routeHistory(campaign,quest,landmarks))].map(id=>{const p=points(landmarks)[id];return `<button class="qmap-visited" data-node="${id}" style="--x:${p.x}%;--y:${p.y}%" aria-label="${escape(p.name)}"><span></span></button>`}).join(''):''}
- <svg class="qmap-options" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">${moves.map(n=>`<path class="qmap-option-shadow" d="${choicePath(scene,n.choice,landmarks,n.point)}"/><path class="qmap-option-path" data-choice-id="${escape(n.choice.id)}" d="${choicePath(scene,n.choice,landmarks,n.point)}"/>`).join('')}</svg>
+ <svg class="qmap-options" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">${drawOptions(scene,paths,landmarks,escape)}</svg>
 
  <div class="q-score"><strong>${quest.score}</strong><span>очки пути</span></div>
- ${movingChoices(moves,quest,escape)}
- <div class="q-traveler qmap-traveler ${resolved&&spec?.kind==='transform'?'qmap-changing':''}" draggable="${show}" data-map-x="${token.x}" data-map-y="${token.y}" data-compartment="${tokenCompartment(campaign,quest)}" style="--x:${token.x}%;--y:${token.y}%" aria-label="Ваш груз: ${escape(form)}${show?'. Можно перетащить на действие':''}"><span class="q-token">${renderFormGlyph(campaign,form,symbol,30)}</span>${resolved&&spec?.kind==='transform'?'<span class="qmap-change-badge">Преобразование здесь</span>':''}</div>
- ${resolved&&effectFor(campaign,quest)?.kind==='delivery'?effects(campaign,quest,landmarks,escape).split('<div class="qmap-effect-caption">')[0]:''}<p class="q-map-caption">${view.kind==='body'?'Условная карта органов':'Схема увеличена · не анатомический масштаб'}${moves.length?' · пунктир обозначает предлагаемые переходы':''}</p>
+ ${localMap?actionMarkers(paths,resolved,escape):numbered?mapPins(moves):movingChoices(moves,quest,escape)}
+ <div class="q-traveler qmap-traveler ${resolved&&spec?.kind==='transform'?'qmap-changing':''}" ${scene.cellStep&&(local.length||spec?.kind==='transform')?'data-local':''} draggable="${show}"  data-map-x="${token.x}" data-map-y="${token.y}" data-compartment="${tokenCompartment(campaign,quest)}" style="--x:${token.x}%;--y:${token.y}%" aria-label="Ваш груз: ${escape(form)}${show?'. Можно перетащить на действие':''}"><span class="q-token">${renderFormGlyph(campaign,form,symbol,30)}</span>${resolved&&!localMap&&spec?.kind==='transform'?'<span class="qmap-change-badge">Действие здесь</span>':''}</div>
+ ${resolved&&effectFor(campaign,quest)?.kind==='delivery'?effects(campaign,quest,landmarks,escape).split('<div class="qmap-effect-caption">')[0]:''}<p class="q-map-caption">${localMap?'Пунктир — выбор действия, не перенос':scene.organelleRoute?(resolved?'Выбранный путь':'Пунктир — варианты перехода'):view.kind==='body'||scene.route?'Условная карта органов':'Схема увеличена · не анатомический масштаб'}${moves.length&&!scene.organelleRoute?' · пунктир обозначает предлагаемые переходы':''}</p>
  </div>
- ${local.length?`<section class="qmap-reaction-tools" aria-label="Действия с веществом на месте"><div class="qmap-reaction-heading">${symbol('glucose',23)}<div><strong>Действие здесь</strong><span>${escape(compartmentNames[sceneCompartments[scene.id]]||siteName[scene.location])}. Вещество остаётся на этом участке.</span></div></div><div class="qmap-reaction-choices">${local.map(n=>`<button class="qmap-choice qmap-reaction ${quest.feedback?.choiceId===n.choice.id?'qmap-tried':''}" data-choice="${escape(n.choice.id)}" data-action-kind="transform" data-target-x="${token.x}" data-target-y="${token.y}"><span class="qmap-choice-key">${n.index+1}</span><span class="qmap-choice-label"><strong>${escape(n.choice.label)}</strong></span></button>`).join('')}</div></section>`:''}
- ${resolved?`<div class="qmap-outcome" role="status"><strong>${review?'Ранее выбранное действие':spec?.kind==='transform'?'Вещество изменилось здесь':spec?.kind==='membrane'?'Мембрана пройдена':'Прибыли в выбранную точку'}</strong><div class="qmap-before-after"><span>${renderFormGlyph(campaign,scene.form,symbol,28)}${escape(scene.form)}</span><span aria-hidden="true">→</span><span>${renderFormGlyph(campaign,form,symbol,28)}${escape(form)}</span></div><p>${escape(quest.feedback.text)}</p>${cellFateMarkup(campaign,quest,escape)}${review?'':`<button class="q-next" data-action="next">${quest.index===campaign.scenes.length-1?'Завершить экспедицию':'Двигаться дальше'}</button>`}</div>`:''}
- <div class="q-progress" aria-label="Пройдено ${quest.completed.length} из ${campaign.scenes.length}">${campaign.scenes.map(s=>`<span class="${quest.completed.includes(s.id)?'done':''}"></span>`).join('')}</div></div>`;
+ ${view.kind==='body'?anatomyLegend(scene,compact):''}
+ ${numbered&&show?compactActions(nodes,quest,token,escape):''}
+ ${!compact&&local.length?`<section class="qmap-reaction-tools" aria-label="Действия с веществом на месте"><div class="qmap-reaction-heading">${symbol('glucose',23)}<div><strong>Действие здесь</strong><span>${escape(compartmentNames[sceneCompartments[scene.id]]||siteName[scene.location])}. Вещество остаётся на этом участке.</span></div></div><div class="qmap-reaction-choices">${local.map(n=>`<button class="qmap-choice qmap-reaction ${quest.feedback?.choiceId===n.choice.id?'qmap-tried':''}" data-choice="${escape(n.choice.id)}" data-action-kind="transform" data-target-x="${token.x}" data-target-y="${token.y}"><span class="qmap-choice-key">${n.index+1}</span><span class="qmap-choice-label"><strong>${escape(n.choice.label)}</strong></span></button>`).join('')}</div></section>`:''}
+ ${resolved?`<div class="qmap-outcome" role="status"><strong>${review?'Ранее выбранное действие':scene.id.endsWith('-cell')?'Цель выбрана':scene.cellStep?'Решение принято':spec?.kind==='transform'?'Вещество изменилось здесь':spec?.kind==='membrane'?'Мембрана пройдена':'Прибыли в выбранную точку'}</strong><div class="qmap-before-after"><span>${renderFormGlyph(campaign,scene.form,symbol,28)}${escape(scene.form)}</span><span aria-hidden="true">→</span><span>${renderFormGlyph(campaign,form,symbol,28)}${escape(form)}</span></div><p>${escape(quest.feedback.text)}</p>${termHelp([quest.feedback.text,scene.form,form])}${review?'':`<button class="q-next" data-action="next">${quest.index===total-1?'Завершить экспедицию':scene.id.endsWith('-cell')?'К клеточному финалу':'Двигаться дальше'}</button>`}</div>`:''}
+ <div class="q-progress" aria-label="Пройдено ${quest.completed.length} из ${total}">${Array.from({length:total},(_,i)=>`<span class="${quest.completed.includes(campaign.scenes[i]?.id)?'done':''}"></span>`).join('')}</div></div>`;
 }

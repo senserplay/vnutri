@@ -1,4 +1,23 @@
 import { campaigns } from './quest-data.js';
+import {cellSteps,cellStepCount} from './cell-journey.js';
+
+// The selected ending ID belongs to the branch, not the "store" button.
+// Existing completed v1 journeys stay completed until the learner opts in.
+export function isClassicFinish(state){
+ return state?.status==='complete'&&state.index===findCampaign(state.campaignId)?.scenes.length-1;
+}
+export function questCampaign(campaign,state){
+ if(!campaign||campaign.scenes.at(-1)?.cellStep||!state?.ending||isClassicFinish(state))return campaign;
+ const extra=cellSteps(campaign.id,state.ending.id);
+ return extra.length?{...campaign,scenes:[...campaign.scenes,...extra]}:campaign;
+}
+export function questLength(campaign,state){
+ return campaign.scenes.length+(campaign.scenes.at(-1)?.cellStep||isClassicFinish(state)?0:cellStepCount);
+}
+export function continueClassic(state){
+ if(!isClassicFinish(state))return state;
+ return advanceQuest({...state,status:'resolved'},findCampaign(state.campaignId));
+}
 
 export const QUEST_STORAGE_KEY = 'nutrient-quest-v1';
 const findCampaign = id => campaigns.find(c => c.id === id);
@@ -14,7 +33,7 @@ export const resetQuest = createQuest;
 // Очки — игровая обратная связь, а не физиологическая величина или школьная отметка.
 export function chooseAction(state,campaign,choiceId) {
   if(!state || !campaign || state.campaignId!==campaign.id || state.status!=='playing')return state;
-  const current=campaign.scenes[state.index];
+  const current=questCampaign(campaign,state).scenes[state.index];
   const choice=current?.choices.find(c=>c.id===choiceId);
   if(!choice)return state;
   const next=clone(state);
@@ -34,6 +53,7 @@ export function chooseAction(state,campaign,choiceId) {
 export function advanceQuest(state,campaign) {
   if(!state || !campaign || state.campaignId!==campaign.id || state.status!=='resolved')return state;
   const next=clone(state);
+  campaign=questCampaign(campaign,state);
   if(next.index===campaign.scenes.length-1){next.status='complete';return next;}
   next.index++;
   next.status='playing';
@@ -43,11 +63,13 @@ export function advanceQuest(state,campaign) {
 }
 export function questSummary(state,campaign=findCampaign(state?.campaignId)) {
   if(!state||!campaign)return null;
+  campaign=questCampaign(campaign,state);
+  const total=questLength(campaign,state);
   const ending=state.ending||campaign.finale;
   return {
-    score:state.score,maxScore:campaign.scenes.length*100,mistakes:state.mistakes,
-    completed:state.completed.length,total:campaign.scenes.length,
-    percent:Math.round(state.completed.length/campaign.scenes.length*100),
+    score:state.score,maxScore:total*100,mistakes:state.mistakes,
+    completed:state.completed.length,total,
+    percent:Math.round(state.completed.length/total*100),
     title:ending.title,text:ending.text,ending:state.ending?.id||null,
     errors:state.attempts.filter(a=>!a.correct).map(a=>{
       const scene=campaign.scenes.find(s=>s.id===a.sceneId);
@@ -64,10 +86,10 @@ function restore(raw) {
   let restored=createQuest(campaign.id);
   for(const action of raw.attempts){
     if(!action||typeof action.sceneId!=='string'||typeof action.choiceId!=='string')return null;
-    if(action.sceneId!==campaign.scenes[restored.index]?.id){
+    if(action.sceneId!==questCampaign(campaign,restored).scenes[restored.index]?.id){
       if(restored.status!=='resolved')return null;
       restored=advanceQuest(restored,campaign);
-      if(action.sceneId!==campaign.scenes[restored.index]?.id)return null;
+      if(action.sceneId!==questCampaign(campaign,restored).scenes[restored.index]?.id)return null;
     }
     if(restored.status!=='playing')return null;
     const chosen=chooseAction(restored,campaign,action.choiceId);
@@ -75,8 +97,11 @@ function restore(raw) {
     restored=chosen;
   }
   if(raw.status==='complete') {
-    if(restored.status!=='resolved'||restored.index!==campaign.scenes.length-1)return null;
-    restored=advanceQuest(restored,campaign);
+    if(restored.status!=='resolved')return null;
+    if(restored.index===campaign.scenes.length-1&&raw.index===restored.index){
+      // A completed save from the previous release has no cell attempts.
+      restored.status='complete';
+    }else restored=advanceQuest(restored,campaign);
   }else if(raw.index===restored.index+1&&restored.status==='resolved')restored=advanceQuest(restored,campaign);
   if(raw.index!==restored.index||raw.status!==restored.status)return null;
   return restored;
@@ -93,6 +118,7 @@ export function saveQuest(storage,state) {
 // Read-only historical view, replayed from the recorded choices. The live quest
 // is never rewound: score, mistakes and the current decision remain untouched.
 export function reviewQuest(state, campaign, index) {
+  campaign=questCampaign(campaign,state);
   if (!state || !campaign || state.campaignId !== campaign.id || !Number.isInteger(index) || index < 0 || index >= campaign.scenes.length || !state.completed.includes(campaign.scenes[index].id)) return null;
   let snapshot = createQuest(campaign.id);
   for (const attempt of state.attempts) {

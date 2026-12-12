@@ -19,7 +19,10 @@ const check = async (name, fn) => {
   catch (error) { failures.push({ name, error: error.message }); console.error('FAIL', name, error.message); }
 };
 const nav = view => page.locator(`[data-view="${view}"]`).click();
-const action = name => page.locator(`[data-action="${name}"]`).first().click();
+const action = async name => {
+ await page.locator(`[data-action="${name}"]`).first().click();
+ if(name==='clear-build')await page.locator('.quiz-reset [value="reset"]').click();
+};
 const persisted = () => page.evaluate(() => JSON.parse(localStorage.getItem('nutrient-lab-v1')));
 const capture = async name => { const path = `docs/qa/${name}.png`; await page.screenshot({ path, fullPage: true }); screenshots.push(path); };
 try {

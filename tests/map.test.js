@@ -1,3 +1,4 @@
+import {cellSteps} from '../src/cell-journey.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {campaigns} from '../src/quest-data.js';
 import {createQuest,chooseAction,advanceQuest} from '../src/quest-engine.js';
@@ -37,10 +38,53 @@ test('anatomical structures and local secretions are explicitly named',()=>{
  assert.ok(render(c,reach(c,'st-portal')).includes('Воротная вена'));
  assert.ok(render(c,reach(c,'st-entry')).includes('Ядро'));
 });
-test('cellular outcomes distinguish parallel products and omit unsupported continuation in history',()=>{
+test('choosing a cell branch does not preview the answers or prematurely end the quest',()=>{
  for(const c of campaigns){const q=chooseAction(reach(c,c.scenes.at(-1).id),c,'energy'),html=render(c,q);
-  assert.ok(html.includes('qmap-cell-fate'));
-  assert.ok(html.includes('<ul class="qmap-fate-steps">'));
-  assert.ok(html.includes('CO₂'));
+  assert.ok(html.includes('К клеточному финалу'));
+  assert.ok(!html.includes('Завершить экспедицию'));
+  assert.ok(!html.includes('qmap-fate-steps'));
  }
+});
+
+test('Cell atlas offers equal paths; only a chosen transfer leaves a trail',()=>{
+ const transfers=new Set(['cell-ribosome','cell-lipid-drop','cell-carbon','cell-urea','cell-carbon-work']);
+ const tested=new Set();
+ for(const c of campaigns)for(const branch of c.scenes.at(-1).choices.filter(x=>x.correct)){
+  let q=advanceQuest(chooseAction(reach(c,c.scenes.at(-1).id),c,branch.id),c);
+  for(const s of cellSteps(c.id,branch.ending.id)){
+   const active=render(c,q),origin=getTokenPosition(c,q,landmarks),moving=transfers.has(s.id);
+   assert.equal((active.match(/data-choice-id=/g)||[]).length,3,s.id);
+   assert.equal((active.match(/data-link="action"/g)||[]).length,moving?0:3);
+   assert.equal((active.match(/data-link="travel"/g)||[]).length,moving?3:0);
+   assert.equal(active.includes('data-local'),!moving);
+   if(s.route)assert.match(active,/circulation-atlas\.svg/);
+   for(const action of mapActions(s,landmarks)){
+    const after=chooseAction(q,c,action.choice.id);
+    const point=getTokenPosition(c,after,landmarks);
+    if(!action.choice.correct||!moving)assert.deepEqual(point,origin);
+    if(!moving){
+     const markup=render(c,after);
+     assert.equal((markup.match(/data-link="action"/g)||[]).length,action.choice.correct?1:3);
+     assert.ok(markup.includes('data-choice-id="'+action.choice.id+'"'));
+     assert.equal(choicePath(s,action.choice,landmarks),'');
+     continue;
+    }
+    tested.add(s.id);
+    const line=choicePath(s,action.choice,landmarks);
+    const coords=line.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    assert.deepEqual(coords.slice(0,2),[origin.x*10,origin.y*6]);
+    assert.deepEqual(coords.slice(-2),[action.point.x*10,action.point.y*6]);
+    assert.notDeepEqual(action.point,origin);
+    const html=render(c,after);
+    assert.equal((html.match(/data-choice-id=/g)||[]).length,action.choice.correct?1:3);
+    if(action.choice.correct){
+     assert.deepEqual(point,action.point);
+     assert.ok(html.includes('data-choice-id="'+action.choice.id+'" d="'+line+'"'));
+     if(action.destination==='lungs')assert.match(after.form,/^CO₂/);
+    }
+   }
+   q=advanceQuest(chooseAction(q,c,s.choices.find(x=>x.correct).id),c);
+  }
+ }
+ assert.deepEqual(tested,transfers);
 });

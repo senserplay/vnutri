@@ -42,3 +42,89 @@ body.guide-mode{--paper:#102b32;--surface:#14353c;--ink:#f4eee1;--muted:#b7ccc6;
 @media(max-width:700px){.cell-products>header h2{font-size:23px}.cell-product-detail dl{grid-template-columns:1fr;gap:6px}.cell-product-detail dd{margin-bottom:16px}.cell-product-detail dt{font-size:13px}.product-selector{gap:7px}.product-selector button{padding:9px 12px;font-size:13px}.guide-mode .cell-products{margin-top:36px;padding-top:26px}.practice-next{align-items:stretch}.practice-next .btn{flex-grow:1}.experiment-condition p{font-size:15px}}
 .diagram-mobile-hint{display:none}
 @media(max-width:600px){.diagram-mobile-hint{display:inline}}
+
+
+/* Controls for assembly with a touch screen or without dragging. */
+.guide-mode .build-summary,.guide-mode .build-return{display:none}
+.guide-mode .sequence-actions button{min-width:44px;width:44px;min-height:44px;color:#ffe4ae}
+.guide-mode .sequence-actions button:disabled{opacity:.35}
+.guide-mode .sequence-actions button svg{height:18px;width:18px}
+.guide-mode .sequence-actions button[data-remove]{color:#ffbca7}
+.guide-mode .sequence-item>span:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:900px){
+ .guide-mode .build-summary{display:flex;position:sticky;top:0;z-index:3;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;background:#102b32;color:#f4eee1;font-size:13px;border-bottom:1px solid #456563;margin-bottom:12px}
+ .guide-mode .build-summary button,.guide-mode .build-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:#ffda90;font-size:14px;font-weight:600;background:#173a40;border:1px solid #66857f;border-radius:8px;padding:8px 12px}
+ .guide-mode .build-return{margin:0 0 14px}
+ .guide-mode .bank-card{scroll-margin-top:68px}
+ .guide-mode .card-bank,.guide-mode .sequence-panel{scroll-margin-top:10px}
+}
+@media(max-width:520px){
+ .guide-mode .sequence-item{display:grid;grid-template-columns:28px 1fr;gap:6px 10px;padding:12px}
+ .guide-mode .sequence-actions{grid-column:2;display:flex;gap:6px;justify-content:flex-end}
+ .guide-mode .sequence-actions button:not(:disabled){background:#102b32}
+}
+
+/* The explanation is a separate action; it never adds the card or selects an answer. */
+body button.term-help{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;background:transparent;color:#ffda90;border:0;text-decoration:underline;text-underline-offset:4px;padding:4px 2px;font:600 14px/1.35 Manrope,sans-serif;cursor:pointer;text-align:left;max-width:100%;white-space:normal}
+body button.term-help:hover{color:#fff4d8}
+body button.term-help:focus-visible,body .term-dialog button:focus-visible{outline:2px solid #ffc66a;outline-offset:2px}
+.q-history-controls .term-help{margin-left:auto}
+.guide-mode .bank-with-help{border-bottom:1px solid #35555b;min-width:0}
+.guide-mode .bank-with-help .bank-card{border-bottom:0;padding-bottom:2px;width:100%}
+.guide-mode .bank-with-help .term-help{padding-inline:5px}
+.guide-mode .sequence-item .term-help{display:flex}
+body dialog.term-dialog{position:fixed;inset:0;width:min(460px,calc(100vw - 28px));height:fit-content;max-height:80svh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border:1px solid #72938f;border-radius:14px;background:#102e35;color:#f8f2e3;padding:0 20px 20px;margin:auto;font:500 16px/1.55 Manrope,sans-serif;text-align:left;box-shadow:0 16px 70px #00101788}
+body dialog.term-dialog::backdrop{background:#03161dc9}
+body .term-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;padding:12px 0;background:#102e35;border-bottom:1px solid #38585d}
+body .term-dialog h2{margin:0;font:600 16px/1.3 Manrope,sans-serif;color:#f4eee1}
+body .term-dialog button{min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#ffcd79;color:#112e35;font:700 14px Manrope,sans-serif;cursor:pointer}
+body .term-dialog h3{margin:16px 0 5px;font:700 20px/1.4 Manrope,sans-serif;color:#ffcd79}
+body .term-dialog p{margin:0;color:#f8f2e3;font:500 16px/1.55 Manrope,sans-serif}
+body .term-dialog small{display:block;color:#b9d1cc;font:500 14px/1.45 Manrope,sans-serif;margin-top:8px}
+
+.guide-mode .build-feedback,.guide-mode .experiment-scenario h2{scroll-margin-block:18px}
+.guide-mode .build-feedback:focus,.guide-mode .quiz-summary:focus{outline:2px solid #ffda90;outline-offset:5px}
+.guide-mode .bank-card{scroll-margin-block:65px 12px}
+.guide-mode .bank-with-help .bank-card{scroll-margin-bottom:55px}
+@media(max-width:900px){
+ .guide-mode .build-workspace .route-sidebar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+ .guide-mode .build-workspace .route-sidebar h2,.guide-mode .build-workspace .route-button :is(small,.route-selected,.molecule-icon){display:none}
+ .guide-mode .build-workspace .route-button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:0;padding:6px 7px;border-radius:6px;border:1px solid #45666a;width:auto}
+ .guide-mode .build-workspace .route-button strong{font-size:13px;line-height:1.25;margin:0}
+ .guide-mode .build-workspace .route-button.active{border-color:#ffc873;color:#ffda90;background:#21494e}
+ .guide-mode .build-workspace .route-meta h2{display:none}
+ .guide-mode .build-workspace .route-meta{gap:5px;padding:0 0 10px;margin-bottom:6px}
+ .guide-mode .build-workspace .branch-select{width:100%;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3}
+ .guide-mode .build-workspace .branch-select select{flex:1;min-width:0;width:0;min-height:44px;font-size:14px;margin:0}
+ .guide-mode #main:has(.build-workspace,.quiz-layout) .page-heading{margin-bottom:14px}
+ .guide-mode #main:has(.build-workspace,.quiz-layout) .page-heading p{font-size:14px;line-height:1.45}
+ .guide-mode .build-workspace .card-bank .section-heading{margin:6px 0}
+ .guide-mode .build-workspace .card-bank .section-heading h3{font-size:17px;margin:0}
+ .guide-mode .build-workspace .build-summary{margin-bottom:4px}
+}
+
+.guide-mode .quiz-route,.quest-mode .sa-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#d4e2dc;padding:6px 0;margin-bottom:14px;border-block:1px solid #47666b}
+.guide-mode .quiz-route .btn{margin:0}
+.guide-mode .quiz-summary p,.guide-mode .review-list p{font-size:14px;line-height:1.55}
+.guide-mode .quiz-summary .quiz-progress{font-size:28px;line-height:1.4}
+.guide-mode .quiz-summary .feedback{padding:12px;font-size:14px}
+.guide-mode .quiz-summary .feedback.notice{color:#f8f0da}
+.guide-mode .quiz-summary{scroll-margin-block:12px}
+.guide-mode .quiz-pending p{margin:12px 0 18px}
+.guide-mode .quiz-reset p{padding:16px 0}
+.guide-mode .quiz-reset form{display:flex;gap:10px;flex-wrap:wrap}
+.guide-mode .quiz-reset form button[value=reset]{background:#23464b;color:#faf3df}
+.guide-mode .step-panel:focus{outline:2px solid #ffda90;outline-offset:3px}
+.guide-mode .step-panel,.guide-mode .organ-overview button{scroll-margin-block:18px}
+.quest-mode .sa-question-link,.quest-mode .sa-progress .sa-link{color:#ffda90;display:inline-flex;align-items:center;min-height:44px;padding:5px 0;font:600 14px/1.4 Manrope,sans-serif;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin:0}
+.quest-mode .sa-results>.sa-link,.quest-mode .sa-results>.sa-question-link{display:flex;width:fit-content;align-items:center;min-height:44px}
+.quest-mode .sa-question,.quest-mode #sa-results,.quest-mode #sa-check{scroll-margin-top:15px}
+@media(max-width:960px){
+ .guide-mode .quiz-layout{display:flex;flex-direction:column;gap:12px}
+ .guide-mode .quiz-layout>:is(.quiz-list,.quiz-summary){width:100%;min-width:0}
+ .guide-mode .quiz-layout .quiz-summary{position:static;order:2;margin-top:10px}
+ .guide-mode .build-workspace{gap:0}
+ .guide-mode .build-workspace .route-sidebar{padding-bottom:0;margin-bottom:8px}
+ .guide-mode .build-workspace .route-sidebar .route-button{flex:1 1 0;white-space:nowrap;min-width:max-content;padding:6px 4px}
+ .guide-mode .build-workspace .route-sidebar .route-button strong{font-size:12px}
+}

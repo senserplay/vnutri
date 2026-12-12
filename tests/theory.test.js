@@ -1,3 +1,4 @@
+import {cellSteps} from '../src/cell-journey.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {campaigns} from '../src/quest-data.js';
@@ -47,8 +48,9 @@ test('loading theory preserves all scene and choice data, feedback and alternati
  for(const c of campaigns){
   for(const ending of c.scenes.at(-1).choices.filter(x=>x.correct)){
    let state=createQuest(c.id);
-   for(const s of c.scenes){
-    assert.ok(lessons[s.id]);
+   const path=[...c.scenes,...cellSteps(c.id,ending.ending.id)];
+   for(const s of path){
+    assert.ok(s.lesson||lessons[s.id]);
     const choice=s===c.scenes.at(-1)?ending:s.choices.find(x=>x.correct);
     state=chooseAction(state,c,choice.id);
     assert.equal(state.status,'resolved');
@@ -57,8 +59,8 @@ test('loading theory preserves all scene and choice data, feedback and alternati
     state=advanceQuest(state,c);
    }
    assert.equal(state.status,'complete');
-   assert.equal(state.completed.length,c.scenes.length);
-   assert.equal(state.score,c.scenes.length*100);
+   assert.equal(state.completed.length,path.length);
+   assert.equal(state.score,path.length*100);
   }
  }
 });

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+<!-- Schematic, illustrated counterpoints to the painted capillary and bowel.
+     Do not put routes, labels or answer-dependent material in this layer. -->
+<defs>
+ <radialGradient id="warm" cx=".28" cy=".22" r=".9">
+  <stop stop-color="#ffac7b"/><stop offset=".44" stop-color="#ea6750"/><stop offset=".82" stop-color="#bf3934"/><stop offset="1" stop-color="#7f2528"/>
+ </radialGradient>
+ <radialGradient id="deep" cx=".34" cy=".23" r=".82">
+  <stop stop-color="#eb6950"/><stop offset=".42" stop-color="#cb382e"/><stop offset=".8" stop-color="#8d2327"/><stop offset="1" stop-color="#591e25"/>
+ </radialGradient>
+ <linearGradient id="vein" x1="0" x2="0" y1="0" y2="1">
+  <stop stop-color="#bb4234"/><stop offset=".5" stop-color="#f07751"/><stop offset="1" stop-color="#8d2524"/>
+ </linearGradient>
+ <filter id="wash" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".067 .13" numOctaves="4" seed="23" result="grain"/>
+  <feDisplacementMap in="SourceGraphic" in2="grain" scale="4" xChannelSelector="R" yChannelSelector="G" result="art"/>
+  <feColorMatrix in="grain" type="saturate" values="0"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".54"/></feComponentTransfer>
+  <feComposite in2="art" operator="in"/>
+  <feBlend in2="art" mode="soft-light"/>
+ </filter>
+ <g id="lung">
+  <path fill="#621e23" d="M-19 53C-17 19-44 13-65 33-98 59-135 123-135 183Q-133 229-87 212C-33 198-6 202-12 157Z"/>
+  <path fill="url(#warm)" d="M-20 47Q-28 2-65 27C-110 61-148 174-130 202Q-122 217-92 207C-39 195-10 195-12 150Z"/>
+  <path fill="#ffb57e" opacity=".58" d="M-36 24C-83 14-132 153-130 182Q-117 124-96 109C-75 87-70 33-36 24"/>
+  <path fill="#a7322b" opacity=".53" d="M-126 177Q-116 144-76 138C-49 133-33 126-22 98Q-28 135-76 149T-126 177Z"/>
+  <path fill="#ff9470" opacity=".63" d="M-109 183Q-100 156-63 153T-24 134Q-32 171-82 171Z"/>
+  <path fill="#f69774" opacity=".56" d="M-57 45Q-29 17-28 66L-32 89Q-44 56-75 89Z"/>
+  <path fill="none" stroke="#942827" stroke-width="8" d="M-3 85Q-46 85-52 120T-81 167M-45 104Q-70 104-86 124M-55 130L-34 153"/>
+  <path fill="none" stroke="#ffb57f" stroke-width="5" d="M-3 83Q-46 83-52 118T-81 165M-45 102Q-70 102-86 122M-55 128L-34 151"/>
+  <path fill="none" stroke="#ffb57f" stroke-width="2.5" d="M-65 107L-72 84M-74 159L-66 177M-43 142L-29 135M-85 122L-98 124M-56 131L-87 139"/>
+ </g>
+ <g id="kidney">
+  <path fill="url(#deep)" d="M-36 50C-51 9-101 0-132 27C-189 73-168 206-102 213C-70 220-34 191-48 159C-56 140-87 133-77 108C-68 89-23 95-36 50"/>
+  <path fill="url(#warm)" d="M-40 50C-51 20-96 9-125 33Q-169 65-147 149Q-122 220-67 187Q-44 170-75 145Q-114 105-60 84Q-34 73-40 50"/>
+  <path fill="#ffad7b" opacity=".6" d="M-54 45C-83 2-155 38-148 114C-140 78-123 38-83 39Z"/>
+  <path fill="url(#deep)" d="M-52 60C-57 24-126 35-136 95C-143 145-114 189-82 179Q-60 173-92 143Q-125 96-66 79Z"/>
+  <path fill="#e2674e" d="M-84 52Q-67 46-61 63L-85 92ZM-121 78Q-119 64-96 57L-93 99ZM-127 113Q-132 99-124 90L-94 111ZM-116 146Q-125 139-125 123L-91 121ZM-80 166Q-102 175-110 154L-88 136Z"/>
+  <path fill="none" stroke="#ffb278" stroke-width="5" d="M-51 235C-40 165-103 147-87 96L-74 73M-87 111L-107 86M-80 135L-106 139"/>
+  <path fill="none" stroke="#a12d28" stroke-width="15" d="M-1 88Q-46 83-78 111"/>
+  <path fill="none" stroke="#ec6548" stroke-width="7" d="M-1 84Q-46 80-78 107"/>
+  <path fill="none" stroke="#16414a" stroke-width="14" d="M-1 125Q-33 111-78 124"/>
+  <path fill="none" stroke="#427d82" stroke-width="7" d="M-1 121Q-33 107-78 120"/>
+ </g>
+</defs>
+<g fill="none" stroke-linecap="round">
+ <path stroke="#70292b" stroke-width="14" d="M-10 361C170 366 238 330 325 159M181 346C342 385 355 321 507 275S760 213 815 174M182 343Q304 366 378 416T570 497"/>
+ <path stroke="#b53f32" stroke-width="6" d="M-10 358C170 363 238 327 325 156M181 343C342 382 355 318 507 272S760 210 815 171M182 340Q304 363 378 413T570 494"/>
+ <path stroke="#36747a" stroke-width="5" d="M-10 373Q232 412 318 205M142 350C337 439 378 278 520 293S732 263 815 205M281 390C395 509 333 536 518 543"/>
+ <path stroke="#a94638" stroke-width="3" d="M346 341Q420 313 436 177M479 291Q568 268 555 417M578 250Q696 217 733 345T1020 412M233 300C260 146 132 277 103 144M280 376Q342 415 327 496T364 632M426 453Q467 392 466 365"/>
+ <path stroke="#f8a359" stroke-width="3.5" stroke-dasharray="1 13 1 28 1 17" d="M2 388Q232 421 318 220M154 376C337 425 395 283 520 305S732 270 815 219M267 390C370 509 333 536 508 549"/>
+</g>
+<g filter="url(#wash)">
+ <g transform="translate(316 -3) scale(1.13 1.1)">
+  <use href="#lung"/><use href="#lung" transform="scale(-1 1) translate(-2 5)"/>
+  <path stroke="#84302b" stroke-width="22" fill="none" d="M0 -10V67Q0 77-21 86M0 67Q0 77 21 86"/>
+  <path stroke="url(#vein)" stroke-width="15" fill="none" d="M0 -10V67Q0 77-21 86M0 67Q0 77 21 86"/>
+  <path stroke="#ffc28a" stroke-width="13" stroke-dasharray="3 7" opacity=".68" d="M0 0V64"/>
+ </g>
+ <g transform="translate(817 31) scale(.99 1.06)">
+  <path stroke="#184250" stroke-width="17" d="M9 10V194M9 194L54 251M9 194L-46 259"/>
+  <path stroke="#3b7783" stroke-width="8" d="M11 10V194M11 194L56 251M11 194L-44 259"/>
+  <path stroke="#922729" stroke-width="19" d="M-8 -35V182M-8 182L31 234M-8 182L-49 233"/>
+  <path stroke="#ef6145" stroke-width="8" d="M-11 -35V182M-11 182L28 234M-11 182L-52 233"/>
+  <use href="#kidney"/><use href="#kidney" transform="scale(-1 1) translate(0 -11)"/>
+ </g>
+</g>
+</svg>

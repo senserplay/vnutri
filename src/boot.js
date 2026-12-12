@@ -1,3 +1,5 @@
+import {installTermHelp} from './terms.js';
+installTermHelp();
 // Load the complete visual layer before rendering any route.
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode');
