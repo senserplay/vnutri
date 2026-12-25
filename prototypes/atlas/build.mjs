@@ -9,10 +9,13 @@ for(const [id,file] of Object.entries({silhouette:'atlas-silhouette.webp',organs
  assets[id]='data:'+mime+';base64,'+await read('../../assets/'+file,'base64');
 }
 const routes=campaigns.map(routeTree);
-const css=(await read('../../src/atlas/atlas.css')).replaceAll('@normal',assets.normal).replaceAll('@bold',assets.bold);
+const compare=process.argv.includes('--compare');
+const css=(await read('../../src/atlas/atlas.css')+(compare?await read('compare.css'):'')).replaceAll('@normal',assets.normal).replaceAll('@bold',assets.bold);
 const drawing=(await read('../../src/atlas/anatomy.js')).replace('export function anatomy','function anatomy');
 const component=(await read('../../src/atlas/atlas.js')).replace("import {anatomy} from './anatomy.js';",()=>drawing).replace('export function registerAtlas','function registerAtlas');
-const startOverview=process.argv.includes('--overview');
-const js=component+'\nregisterAtlas('+JSON.stringify({assets,routes,css,startOverview})+');';
-await writeFile(new URL(startOverview?'../../../Итоговая карта — силуэт.html':'../../../Маршрут на силуэте.html',import.meta.url),
+const startOverview=compare||process.argv.includes('--overview');
+const extra=compare?await read('compare.js'):'';
+const options=JSON.stringify({assets,routes,css,startOverview});
+const js=component+'\n'+extra+'\nregisterAtlas('+(compare?'Object.assign('+options+',{renderDetail:compareVillus})':options)+');';
+await writeFile(new URL(compare?'../../../Сравнение веществ — ворсинка.html':startOverview?'../../../Итоговая карта — силуэт.html':'../../../Маршрут на силуэте.html',import.meta.url),
  `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Карта маршрутов · Внутри</title><style>body{margin:0;background:#0a2026;color:#fff4df}</style></head><body><nutrient-atlas></nutrient-atlas><script>${js}</script></body></html>`);

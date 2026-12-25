@@ -1,6 +1,6 @@
 import {anatomy} from './anatomy.js';
 // Shared renderer for the website and the single-file preview.
-export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null,startOverview=false}){
+export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null,startOverview=false,renderDetail}){
 const available=routes.filter(r=>unlocked.includes(r.id));
 const limited=available.length<routes.length;
 const saveKey='nutrient-atlas-v1';
@@ -57,7 +57,7 @@ class NutrientAtlas extends HTMLElement{
     <p id="lock-info-${id}">Чтобы открыть этот путь на карте, завершите экспедицию «${name}».</p>
     <a autofocus href="./?campaign=${id}">К экспедиции «${name}» <span aria-hidden="true">→</span></a>
    </div>`).join('');
-  const drawing=anatomy(assets);
+  const drawing=anatomy(assets,renderDetail);
   view.innerHTML=`<style>${css.replace(/@font-face\s*\{[^}]+\}/g,'')}</style>
    ${notices}
    <div class="frame">

@@ -32,6 +32,13 @@ try{
  await click('#whole');await inspect('sil-all');
  assert.equal(await page.locator('#leaders path').count(),0);
  assert.equal(await page.locator('[data-label].open').count(),12);
+ const label=page.locator('[data-label="bowel"]');
+ await label.hover();
+ await label.press('Enter');
+ assert.equal(await title(),'Кишечная ворсинка');
+ const box=await label.boundingBox(),text=await label.locator('text').first().boundingBox();
+ assert(box.width<=text.width+30&&box.height<42,'focus includes a leader or a neighbouring label');
+ await inspect('sil-label');
  await page.locator('[data-label="brain"]').press('Enter');
  assert.equal(await title(),'Головной мозг');
  await click('#nextSite');

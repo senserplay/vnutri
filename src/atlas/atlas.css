@@ -164,12 +164,15 @@ nav [data-locked]:is(:hover,:focus-visible){color:var(--gold)}
 .locator text{fill:currentColor;font:700 23px AtlasManrope,sans-serif;letter-spacing:-.3px}
 .locator text.outcome{font-size:17px;font-weight:500;fill:#b5d6cd}
 .locator rect{fill:transparent}
-.locator path{fill:none;stroke:#90c7c3;stroke-width:1.5;stroke-opacity:.66;pointer-events:none}
-.locator circle{fill:#0a2327;stroke:currentColor;stroke-width:2}
-.locator:is(.picked,:hover,:focus-visible){color:var(--current)}
-.locator:is(.picked,:hover,:focus-visible) path{stroke:currentColor;stroke-width:2.4;stroke-opacity:1}
-.locator:focus-visible{outline:none}
-.locator:focus-visible rect{stroke:var(--current);stroke-width:2}
+.guide path{fill:none;stroke:#90c7c3;stroke-width:1.5;stroke-opacity:.66;pointer-events:none}
+.guide circle{cursor:pointer;pointer-events:auto;fill:#0a2327;stroke:currentColor;stroke-width:2}
+.locator:is(.picked,:hover,:focus-visible),.locator:is(.picked,:hover,:focus-visible)+.guide{color:var(--current)}
+.locator:is(.picked,:hover,:focus-visible)+.guide path{stroke:currentColor;stroke-width:2.4;stroke-opacity:1}
+.guide{visibility:hidden;color:#e3f2e7}
+.locator.open+.guide{visibility:visible}
+.locator:focus{outline:none}
+.locator:hover rect{fill:var(--current);fill-opacity:.07}
+.locator:focus-visible rect{stroke:var(--current);stroke-width:2;vector-effect:non-scaling-stroke}
 #cone{opacity:.36}
 #magnification{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.3}
 #lensPlace{font-size:clamp(12px,1vw,17px);color:#bdd8d5}

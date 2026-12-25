@@ -1,6 +1,6 @@
 // Coordinates refer to a single, fixed front view. A lens is a change of
 // scale at the highlighted site, never another leg of a nutrient's route.
-export function anatomy(assets){
+export function anatomy(assets,renderDetail){
  const sprites={
   upper:[2,244,6,239,707],duodenum:[2,771,28,614,665],bile:[2,1609,7,393,687],
   brain:[0,14,46,403,352],lungs:[0,436,8,376,396],heart:[0,891,10,306,404],
@@ -93,12 +93,18 @@ export function anatomy(assets){
   path('nitrogen','M491 341Q512 381 567 386','#e8bdff'),
   path('kidneys','M570 392Q531 399 545 442','#d5b5ff')
  ].join('');
- // Labels are aligned with the body and remain operable from the keyboard.
- const labels=sites.map(([id,text,x,y,ly])=>`<g data-inspect="${id}" data-label="${id}" class="locator" role="button" aria-label="Рассмотреть: ${text}" tabindex="-1">
-  <path d="M345 ${ly} H395 L${Math.min(x-33,470)} ${y} H${x}"/><circle cx="${x}" cy="${y}" r="5"/>
-  <rect x="14" y="${ly-25}" width="338" height="50" rx="8"/>
-  <text x="322" y="${ly+5}" text-anchor="end">${text}</text>
-  <text class="outcome" x="322" y="${ly+25}" text-anchor="end"></text>
+ // Keep the focus target tight around the caption. The long leader line
+ // must not contribute to the button's accessibility bounds.
+ const labels=sites.map(([id,text,x,y,ly])=>`<g transform="translate(0 ${ly})">
+  <g data-inspect="${id}" data-label="${id}" class="locator" role="button" aria-label="Рассмотреть: ${text}" tabindex="-1">
+   <rect rx="7"/>
+   <text x="322" y="5" text-anchor="end">${text}</text>
+   <text class="outcome" x="322" y="25" text-anchor="end"></text>
+  </g>
+  <g class="guide" aria-hidden="true">
+   <path d="M345 0 H395 L${Math.min(x-33,470)} ${y-ly} H${x}"/>
+   <circle data-inspect="${id}" cx="${x}" cy="${y-ly}" r="5"/>
+  </g>
  </g>`).join('');
  // The lens edge and origin ring form one optical callout, separate from the dotted routes.
  const lensOrder=['mouth','upper','stomach','duodenum','pancreas','bile','bowel','enter','cap','liver','hepatocyte','system','brain','neuron','muscleCell','mito','adipose','lungs','kidneys'];
@@ -215,22 +221,38 @@ export function anatomy(assets){
    q('origin').setAttribute('cx',pointFor(id)[0]);
    q('origin').setAttribute('cy',pointFor(id)[1]);
    q('cursor').style.visibility=inspecting&&focus!==travelSite?'hidden':'';
+   renderDetail?.(view,id);
    layout()
   }
   const svg=view.querySelector('.panorama');
+  function fitLabels(){
+   for(const node of view.querySelectorAll('.locator.open')){
+    const name=node.querySelector('text'),extra=node.querySelector('.outcome');
+    const width=Math.ceil(Math.max(name.getComputedTextLength(),extra.getComputedTextLength()));
+    const rect=node.querySelector('rect');
+    rect.setAttribute('x',310-width);
+    rect.setAttribute('width',width+24);
+    rect.setAttribute('y',-19);
+    rect.setAttribute('height',extra.textContent?49:34);
+   }
+  }
+  document.fonts.ready.then(fitLabels);
   function layout(){
    if(!focus||!svg.isConnected)return;
    const area=q('viewport');
+   fitLabels();
    const narrow=area.clientWidth<=700&&!area.classList.contains('large');
    svg.setAttribute('viewBox',narrow?'369 0 1034 720':'0 0 1460 720');
    const [x,y]=pointFor(focus);
-   const lx=narrow?1120:1160,ly=narrow?244:287,scale=narrow?1.14:1,r=206*scale;
+   const comparing=view.querySelector('.canvas').classList.contains('comparing')&&!narrow;
+   const lx=narrow?1120:comparing?1150:1160,ly=narrow?244:comparing?170:287,scale=narrow?1.14:comparing?0.71:1,r=206*scale;
    q('loupe').setAttribute('transform',`translate(${lx} ${ly}) scale(${scale})`);
    // External tangents meet both circles exactly, even when the source is above the lens.
    const dx=lx-x,dy=ly-y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),b=Math.acos((20-r)/d);
    const from=(angle,u,v,rad)=>[u+Math.cos(angle)*rad,v+Math.sin(angle)*rad].join(' ');
    const [s1,s2]=[a-b,a+b].map(v=>from(v,x,y,20));
-   const [e1,e2]=[a-b,a+b].map(v=>from(v,lx,ly,r));
+   // The comparison includes a title below the lens. End on its lower left rim.
+   const [e1,e2]=[a-b,comparing?2.36:a+b].map(v=>from(v,lx,ly,r));
    q('rays').setAttribute('d',`M${s1}L${e1}M${s2}L${e2}`);
    q('cone').setAttribute('d',`M${s1}L${e1}L${e2}L${s2}Z`);
    const graphic=svg.getBoundingClientRect(),matrix=svg.getScreenCTM();
@@ -238,6 +260,11 @@ export function anatomy(assets){
     const pt=new DOMPoint(px,py).matrixTransform(matrix);return [pt.x-graphic.left,pt.y-graphic.top]
    };
    const [left,top]=map(lx,ly+r+17);
+   if(comparing){
+    const canvas=view.querySelector('.canvas');
+    canvas.style.setProperty('--diagram-center',left+'px');
+    canvas.style.setProperty('--diagram-width',Math.min(570*matrix.a,(graphic.width-left-9)*2)+'px')
+   }
    const cap=q('magnification');
    cap.style.left=left+'px';cap.style.top=top+'px';
    cap.style.width=Math.min(graphic.width-left-6,matrix.a*301)*2+'px';
