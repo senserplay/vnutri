@@ -1,17 +1,20 @@
+import {expeditionCampaign,stepBounds} from './expedition/routes.js';
 import { campaigns } from './quest-data.js';
 import {cellSteps,cellStepCount} from './cell-journey.js';
 
 // The selected ending ID belongs to the branch, not the "store" button.
 // Existing completed v1 journeys stay completed until the learner opts in.
 export function isClassicFinish(state){
- return state?.status==='complete'&&state.index===findCampaign(state.campaignId)?.scenes.length-1;
+ return state?.version!==2&&state?.status==='complete'&&state.index===findCampaign(state.campaignId)?.scenes.length-1;
 }
 export function questCampaign(campaign,state){
+ if(state?.version===2&&campaign?.id===state.campaignId)return expeditionCampaign(state);
  if(!campaign||campaign.scenes.at(-1)?.cellStep||!state?.ending||isClassicFinish(state))return campaign;
  const extra=cellSteps(campaign.id,state.ending.id);
  return extra.length?{...campaign,scenes:[...campaign.scenes,...extra]}:campaign;
 }
 export function questLength(campaign,state){
+ if(state?.version===2)return stepBounds(campaign.id,state).max;
  return campaign.scenes.length+(campaign.scenes.at(-1)?.cellStep||isClassicFinish(state)?0:cellStepCount);
 }
 export function continueClassic(state){
@@ -23,9 +26,9 @@ export const QUEST_STORAGE_KEY = 'nutrient-quest-v1';
 const findCampaign = id => campaigns.find(c => c.id === id);
 const clone = state => ({...state,attempts:state.attempts.map(x=>({...x})),completed:[...state.completed],feedback:state.feedback?{...state.feedback}:null,ending:state.ending?{...state.ending}:null});
 
-export function createQuest(campaignId='starch') {
+export function createQuest(campaignId='starch',version=1) {
   const campaign=findCampaign(campaignId)||campaigns[0];
-  return {version:1,campaignId:campaign.id,index:0,status:'playing',score:0,mistakes:0,attempts:[],completed:[],form:campaign.startForm,feedback:null,ending:null};
+  return {version,campaignId:campaign.id,index:0,status:'playing',score:0,mistakes:0,attempts:[],completed:[],form:campaign.startForm,feedback:null,ending:null};
 }
 export const resetQuest = createQuest;
 
@@ -81,9 +84,9 @@ export function questSummary(state,campaign=findCampaign(state?.campaignId)) {
 
 // Восстанавливаем очки и прогресс по проверенным действиям, не доверяя счётчикам JSON.
 function restore(raw) {
-  if(!raw || raw.version!==1 || !findCampaign(raw.campaignId) || !Array.isArray(raw.attempts) || raw.attempts.length>10000)return null;
+  if(!raw || ![1,2].includes(raw.version) || !findCampaign(raw.campaignId) || !Array.isArray(raw.attempts) || raw.attempts.length>10000)return null;
   const campaign=findCampaign(raw.campaignId);
-  let restored=createQuest(campaign.id);
+  let restored=createQuest(campaign.id,raw.version);
   for(const action of raw.attempts){
     if(!action||typeof action.sceneId!=='string'||typeof action.choiceId!=='string')return null;
     if(action.sceneId!==questCampaign(campaign,restored).scenes[restored.index]?.id){
@@ -98,7 +101,7 @@ function restore(raw) {
   }
   if(raw.status==='complete') {
     if(restored.status!=='resolved')return null;
-    if(restored.index===campaign.scenes.length-1&&raw.index===restored.index){
+    if(raw.version===1&&restored.index===campaign.scenes.length-1&&raw.index===restored.index){
       // A completed save from the previous release has no cell attempts.
       restored.status='complete';
     }else restored=advanceQuest(restored,campaign);
@@ -139,7 +142,7 @@ export function saveQuest(storage,state) {
 export function reviewQuest(state, campaign, index) {
   campaign=questCampaign(campaign,state);
   if (!state || !campaign || state.campaignId !== campaign.id || !Number.isInteger(index) || index < 0 || index >= campaign.scenes.length || !state.completed.includes(campaign.scenes[index].id)) return null;
-  let snapshot = createQuest(campaign.id);
+  let snapshot = createQuest(campaign.id,state.version);
   for (const attempt of state.attempts) {
     if (snapshot.status === 'resolved') snapshot = advanceQuest(snapshot, campaign);
     if (attempt.sceneId !== campaign.scenes[snapshot.index]?.id) return null;

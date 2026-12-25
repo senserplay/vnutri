@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import {campaigns} from '../src/quest-data.js';
-import {cellSteps} from '../src/cell-journey.js';
+import {expeditionGraph} from '../src/expedition/routes.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.TEST_BASE_URL||'http://127.0.0.1:4173';
 assert(['127.0.0.1','localhost','vnutri.abelyanin.ru'].includes(new URL(base).hostname));
@@ -37,21 +36,22 @@ try{
  await click('.atlas-status a');await page.locator('.atlas-welcome').waitFor();
  await click('.atlas-links .q-start');
  for(const [n,id] of ['starch','fat','lactose','sucrose','protein'].entries()){
-  const campaign=campaigns.find(c=>c.id===id);
   await click('[data-campaign="'+id+'"]');await click('[data-action=start]');await click('[data-action=ready-intro]');
-  const ending=campaign.scenes.at(-1).choices.find(c=>c.ending).ending.id;
-  for(const scene of [...campaign.scenes,...cellSteps(id,ending)]){
+  const {first,scenes}=expeditionGraph(id);
+  for(let key=first;key;){
+   const scene=scenes[key];
    await click('.q-theory [data-action=ready-scene]');
    const idx=scene.choices.findIndex(c=>c.correct);
    await page.keyboard.press(String(idx+1));
    await page.locator('[data-action=next]').waitFor();
-   if(n===0 && scene===campaign.scenes[0]){
+   if(n===0 && key===first){
     const other=await page.context().newPage();
     await other.goto(base+atlas);
     await other.locator('.atlas-welcome').waitFor({timeout:4000});
     await other.close()
    }
    await click('[data-action=next]');
+   key=scene.choices[idx].next;
   }
   await click('.q-complete a[href*="mode=atlas"]');
   await page.locator('nutrient-atlas #finish').waitFor();
