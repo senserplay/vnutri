@@ -39,24 +39,14 @@ if(!count){
  const status=demo?'Демо · все маршруты доступны':`Открыто ${count} из ${campaigns.length}`;
  const hasLocks=count<campaigns.length;
  const hint=demo?'Без сохранения':hasLocks?'Чтобы открыть вещество, пройдите его экспедицию.':'Все экспедиции пройдены';
- function onLock(id){
-  if(!hasLocks)return;
-  const message=root.querySelector('.atlas-hint');
-  const campaign=campaigns.find(c=>c.id===id);
-  if(!campaign){message.textContent=hint;return}
-  const link=document.createElement('a');
-  link.href='./?campaign='+campaign.id;
-  link.textContent='пройдите экспедицию «'+campaign.name+'» →';
-  message.replaceChildren('Чтобы открыть путь, ',link)
- }
  const cssUrl=new URL('./atlas.css',import.meta.url);
  const res=await fetch(cssUrl);
  if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
  const css=(await res.text()).replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
  const assets={body:'assets/game-world-v2.webp',wall:'assets/enterocyte-world.webp',cell:'assets/cell-world.webp',out:'assets/circulation-atlas.svg'};
- registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route'),onLock});
+ registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route')});
  root.innerHTML=nav+`<main id="main">
-  <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint" role="status" aria-atomic="true">${hint}</span>${demo?homeLink:demoLink}</div>
+  <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint">${hint}</span>${demo?homeLink:demoLink}</div>
   <nutrient-atlas></nutrient-atlas>
  </main>`;
 }

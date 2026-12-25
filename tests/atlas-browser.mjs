@@ -63,12 +63,32 @@ try{
    const hint=page.locator('.atlas-hint');
    assert(await hint.isVisible());
    assert.match(await hint.innerText(),/пройдите его экспедицию/);
+   const popup=page.locator('.lock-notice:visible');
+   const checkPopup=async (id,name)=>{
+    await popup.waitFor();
+    assert((await popup.innerText()).includes('экспедицию «'+name+'»'));
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+    const box=await popup.boundingBox();
+    const button=await page.locator('[data-locked='+id+']').boundingBox();
+    assert(box.x>=0&&box.x+box.width<=page.viewportSize().width);
+    assert(box.y>=0&&box.y+box.height<=page.viewportSize().height);
+    assert(Math.abs(box.y-button.y-button.height-10)<2);
+    assert(box.x<button.x+button.width/2&&box.x+box.width>button.x+button.width/2)
+   };
+   await click('[data-locked=lactose]');
+   await checkPopup('lactose','Лактоза');
+   await click('.lock-notice:visible button');
+   assert.equal(await popup.count(),0);
+   await click('[data-locked=sucrose]');
+   await checkPopup('sucrose','Сахароза');
+   await click('.atlas-status strong');
+   assert.equal(await popup.count(),0);
    await click('[data-locked=fat]');
-   assert.match(await hint.innerText(),/экспедицию «Жиры»/);
+   await checkPopup('fat','Жиры');
    assert.equal(await seen('lymph'),0);
    await inspect('locked-phone');
    assert.equal(await saved(),before);
-   await click('.atlas-hint a');
+   await click('.lock-notice:visible a');
    await page.locator('.q-campaign.active[data-campaign=fat]').waitFor();
    assert.equal(await saved(),before);
    await page.setViewportSize({width:1366,height:768});
@@ -76,9 +96,12 @@ try{
    await page.reload();await page.locator('[data-end=reserve]').waitFor();
    await click('#whole');assert.equal(await seen('lymph'),0);assert(await seen('hepatic'));
    await page.locator('[data-locked=protein]').press('Enter');
-   assert.match(await hint.innerText(),/экспедицию «Белки»/);
+   await checkPopup('protein','Белки');
    assert.equal(await seen('pepsin'),0);assert(await seen('hepatic'));
    await inspect('locked');
+   await page.keyboard.press('Escape');
+   assert.equal(await popup.count(),0);
+   assert(await page.locator('[data-locked=protein]').evaluate(el=>el.matches(':focus')));
    const state=await saved();
    await page.goto(base+atlas+'&demo=1');await click('#whole');await click('[data-route=fat]');assert(await seen('lymph'));assert.equal(await saved(),state);
    await click('.atlas-status a');await page.locator('[data-end=reserve]').waitFor();

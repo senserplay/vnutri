@@ -16,7 +16,6 @@ body.atlas-page{background:#0a2026}
 .atlas-status strong{color:#fff4df}
 .atlas-status.is-demo strong,.atlas-status a,.atlas-intro a.atlas-demo{color:#ffce81}
 .atlas-status>a{margin-left:auto}
-.atlas-hint a{display:inline}
 .atlas-status a:hover,.atlas-intro a.atlas-demo:hover{color:#fff4df}
 .atlas-page nutrient-atlas{--site-bar:90px}
 @media(max-width:850px){

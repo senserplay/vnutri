@@ -1,5 +1,5 @@
 // Shared renderer for the website and the single-file preview.
-export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null,onLock}){
+export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null}){
 const available=routes.filter(r=>unlocked.includes(r.id));
 const limited=available.length<routes.length;
 const saveKey='nutrient-atlas-v1';
@@ -239,13 +239,21 @@ class NutrientAtlas extends HTMLElement{
   const savedId=this.restore();
   this.route=available.find(r=>r.id===initialId)||available.find(r=>r.id===savedId)||available[0];this.overview=false;this.filter=null;
   const tabs=routes.map(({id,name})=>{
-   if(!unlocked.includes(id))return `<button data-locked="${id}" aria-label="${name} — маршрут закрыт. Как открыть?">
+   if(!unlocked.includes(id))return `<button data-locked="${id}" popovertarget="lock-${id}" aria-haspopup="dialog" aria-label="${name} — маршрут закрыт. Как открыть?">
     <svg viewBox="0 0 26 26" width="24" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
      <rect x="5.5" y="11" width="15" height="12" rx="3"/><path d="M8.5 11V8a4.5 4.5 0 0 1 9 0v3M13 16v2"/>
     </svg>${name}</button>`;
    return `<button data-route="${id}" style="--tint:${color[id]}" aria-pressed="false"><svg viewBox="0 0 32 26" width="32" height="26" fill="#0a2227" stroke="currentColor" stroke-width="2" aria-hidden="true">${routeShapes[id]}</svg>${name}<span class="meter"></span></button>`
   }).join('');
+  const notices=routes.filter(r=>!unlocked.includes(r.id)).map(({id,name})=>`
+   <div popover id="lock-${id}" class="lock-notice" role="dialog" aria-labelledby="lock-title-${id}" aria-describedby="lock-info-${id}">
+    <strong id="lock-title-${id}">Маршрут пока закрыт</strong>
+    <button popovertarget="lock-${id}" popovertargetaction="hide" aria-label="Закрыть подсказку">×</button>
+    <p id="lock-info-${id}">Чтобы открыть этот путь на карте, завершите экспедицию «${name}».</p>
+    <a autofocus href="./?campaign=${id}">К экспедиции «${name}» <span aria-hidden="true">→</span></a>
+   </div>`).join('');
   view.innerHTML=`<style>${css.replace(/@font-face\s*\{[^}]+\}/g,'')}</style>
+   ${notices}
    <div class="frame">
     <header><h1>Итоговая карта</h1><nav aria-label="Вещество"><button id="allRoutes" hidden>Все</button>${tabs}</nav>
      <div class="actions"><button id="whole">${icon('all')} Вся карта</button><button id="zoom" aria-label="Увеличить" title="Увеличить">${icon('zoom')}</button><button id="reset" title="Начать заново" aria-label="Начать заново">${icon('undo')}</button></div>
@@ -265,17 +273,40 @@ class NutrientAtlas extends HTMLElement{
   this.layers=[...view.querySelectorAll('[data-part]')];
   this.tabs=[...view.querySelectorAll('[data-route]')];
   const q=this.el;
-  for(const tab of view.querySelectorAll('[data-locked]'))tab.onclick=()=>{
-   this.stop();
-   onLock?.(tab.dataset.locked)
-  };
+  for(const tab of view.querySelectorAll('[data-locked]')){
+   const notice=q('lock-'+tab.dataset.locked);
+   const place=()=>{
+    if(!notice.matches(':popover-open'))return;
+    const bounds=tab.getBoundingClientRect();
+    if(bounds.bottom<=0||bounds.top>=innerHeight){notice.hidePopover();return}
+    const center=bounds.left+bounds.width/2;
+    const {width,height}=notice.getBoundingClientRect();
+    const left=Math.max(12,Math.min(center-width/2,document.documentElement.clientWidth-width-12));
+    const above=bounds.bottom+height+20>innerHeight && bounds.top>height+20;
+    notice.classList.toggle('above',above);
+    notice.style.left=left+'px';
+    notice.style.top=Math.max(8,Math.min(above?bounds.top-height-10:bounds.bottom+10,innerHeight-height-8))+'px';
+    notice.style.setProperty('--tip',Math.max(18,Math.min(center-left,width-18))+'px')
+   };
+   notice.onbeforetoggle=e=>{
+    if(e.newState==='open'){
+     this.stop();
+     requestAnimationFrame(place);
+     window.addEventListener('resize',place);
+     window.addEventListener('scroll',place,true)
+    }else{
+     window.removeEventListener('resize',place);
+     window.removeEventListener('scroll',place,true);
+     if(notice.contains(view.activeElement))tab.focus({preventScroll:true})
+    }
+   }
+  }
   for(const tab of this.tabs)tab.onclick=()=>{
-   onLock?.(null);
    if(this.overview)this.filterBy(tab.dataset.route);
    else this.select(tab.dataset.route)
   };
-  q('allRoutes').onclick=()=>{onLock?.(null);this.filterBy(null)};
-  q('whole').onclick=()=>{onLock?.(null);this.stop();this.overview=!this.overview;this.filter=this.overview&&available.length===1?available[0]:null;this.render()};
+  q('allRoutes').onclick=()=>this.filterBy(null);
+  q('whole').onclick=()=>{this.stop();this.overview=!this.overview;this.filter=this.overview&&available.length===1?available[0]:null;this.render()};
   q('reset').title='Сбросить просмотр карты';
   q('reset').setAttribute('aria-label',q('reset').title);
   q('reset').onclick=()=>{
