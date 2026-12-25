@@ -10,11 +10,12 @@ for(const [id,file] of Object.entries({silhouette:'atlas-silhouette.webp',organs
 }
 const routes=campaigns.map(routeTree);
 const compare=process.argv.includes('--compare');
-const css=(await read('../../src/atlas/atlas.css')+(compare?await read('compare.css'):'')).replaceAll('@normal',assets.normal).replaceAll('@bold',assets.bold);
+const css=(await read('../../src/atlas/atlas.css')+(compare?await read('../../src/atlas/compare.css'):'')).replaceAll('@normal',assets.normal).replaceAll('@bold',assets.bold);
 const drawing=(await read('../../src/atlas/anatomy.js')).replace('export function anatomy','function anatomy');
 const component=(await read('../../src/atlas/atlas.js')).replace("import {anatomy} from './anatomy.js';",()=>drawing).replace('export function registerAtlas','function registerAtlas');
 const startOverview=compare||process.argv.includes('--overview');
-const extra=compare?(await read('comparisons.js')).replace('export const comparisons','const comparisons')+'\n'+await read('compare.js'):'';
+const extra=compare?(await read('../../src/atlas/comparisons.js')).replaceAll('export const ','const ')+'\n'
+ +(await read('../../src/atlas/compare.js')).replace(/^import .*?;\n/,'').replace('export function compareSites','function compareSites'):'';
 const options=JSON.stringify({assets,routes,css,startOverview});
 const js=component+'\n'+extra+'\nregisterAtlas('+(compare?'Object.assign('+options+',{renderDetail:compareSites})':options)+');';
 await writeFile(new URL(compare?'../../../Сравнение веществ — 19 участков.html':startOverview?'../../../Итоговая карта — силуэт.html':'../../../Маршрут на силуэте.html',import.meta.url),

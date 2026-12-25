@@ -15,7 +15,7 @@ try{
   if(process.env.ATLAS_SCREENSHOTS)await page.screenshot({path:process.env.ATLAS_SCREENSHOTS+name+'.png',fullPage:true});
  };
  const title=()=>page.locator('#lensTitle').innerText();
- await page.goto(demo);
+ await page.goto(demo+'&overview=0');
  await page.locator('#lensTitle').waitFor();
  await inspect('sil-start');
  assert.equal(await title(),'Полость рта');

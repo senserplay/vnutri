@@ -156,7 +156,7 @@ class NutrientAtlas extends HTMLElement{
   this.observer.observe(this.el('viewport'));
   this.observer.observe(this.shadowRoot.querySelector('.panorama'));
   this.select(this.route.id);
-  if(startOverview){this.overview=true;this.render()}
+  if(startOverview){this.overview=true;this.filter=available.length===1?available[0]:null;this.render()}
  }
  disconnectedCallback(){this.stop();this.observer.disconnect()}
  // Persist IDs only. Reconstruct the path from the current route tree, never from saved UI.

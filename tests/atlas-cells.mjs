@@ -46,7 +46,7 @@ try{
  }
  for(const width of [320,390,768,1280]){
   await page.setViewportSize({width,height:width===320?640:800});
-  await page.goto(url);await click('#finish');
+  await page.goto(url+'&overview=0');await click('#finish');
   if(width===390)await shot('cells-phone');
   const box=await page.locator('#viewport').boundingBox();
   const buttons=await page.locator('#options button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().toJSON()));

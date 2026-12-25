@@ -1,5 +1,7 @@
+import {comparisons,sugarSource} from './comparisons.js';
+
 // The overview owns this panel. Walkthroughs keep the original step narrative.
-function compareSites(view,site,context){
+export function compareSites(view,site,context){
  const q=id=>view.getElementById(id);
  const canvas=view.querySelector('.canvas');
  const trails=[...view.querySelectorAll('[data-part] .trail')];
@@ -66,7 +68,9 @@ function compareSites(view,site,context){
   for(const node of marks.children)node.style.opacity=!id||node.classList.contains(id==='fat'?'lymph':'blood')?1:.22;
   if(!id){
    q('title').textContent=title;
-   q('info').textContent=summary;
+   q('info').textContent=visible.length===Object.keys(rows).length
+    ?summary
+    :'Выберите вещество под рисунком, чтобы увидеть его путь. Здесь показаны только открытые маршруты.';
    return
   }
   const tab=visible.find(t=>t.dataset.route===id);

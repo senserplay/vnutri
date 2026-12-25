@@ -24,7 +24,9 @@ try{
  await page.goto(base+atlas+'&route=fat');await page.locator('.atlas-welcome').waitFor();
  await inspect('welcome');
  const clean=await saved();
- await click('.atlas-demo');await page.locator('nutrient-atlas #finish').waitFor();
+ await click('.atlas-demo');await page.locator('#sitePicker').waitFor();
+ assert.equal(await page.locator('#sitePicker option').count(),19);
+ await click('#whole');await page.locator('nutrient-atlas #finish').waitFor();
  assert.equal(await page.locator('[data-route]:enabled').count(),5);
  assert.equal(await page.locator('[data-locked]').count(),0);
  await click('#finish');await click('[data-end=muscle]');await click('#next');await inspect('demo');
@@ -103,11 +105,16 @@ try{
    assert.equal(await popup.count(),0);
    assert(await page.locator('[data-locked=protein]').evaluate(el=>el.matches(':focus')));
    const state=await saved();
-   await page.goto(base+atlas+'&demo=1');await click('#whole');await click('[data-route=fat]');assert(await seen('lymph'));assert.equal(await saved(),state);
-   await click('.atlas-status a');await page.locator('[data-end=reserve]').waitFor();
+   await page.goto(base+atlas+'&demo=1');await click('[data-route=fat]');assert(await seen('lymph'));assert.equal(await saved(),state);
+   await click('.atlas-status a');await page.locator('#sitePicker').waitFor();
+   assert.equal(await page.locator('[data-food]').count(),1);
+   assert.equal(await page.locator('[data-food]').getAttribute('data-food'),'starch');
+   assert.equal(await page.locator('#sitePicker option[value=kidneys], #sitePicker option[value=bile]').count(),0);
+   await click('#whole');await page.locator('[data-end=reserve]').waitFor();
   }
   if(n===1){
    await click('#whole');assert(await seen('lymph')&&await seen('hepatic'));assert.equal(await seen('pepsin'),0);
+   assert.deepEqual(await page.locator('[data-food]').evaluateAll(nodes=>nodes.map(el=>el.dataset.food)),['starch','fat']);
    await click('[data-route=starch]');assert.equal(await seen('lymph'),0)
   }
   console.log('Unlocked',id,n+1);
@@ -115,7 +122,7 @@ try{
  }
  await click('#whole');assert(await seen('pepsin')&&await seen('lymph')&&await seen('hepatic'));
  await inspect('complete');
- await page.setViewportSize({width:390,height:844});await page.goto(base+atlas+'&demo=1');
+ await page.setViewportSize({width:390,height:844});await page.goto(base+atlas+'&demo=1&overview=0');
  await click('#finish');await inspect('phone');await click('[data-end=muscle]');await click('#next');await click('[data-end=reserve]');
  await click('#finish');assert(await seen('glycogen'));
  assert.deepEqual(errors,[]);

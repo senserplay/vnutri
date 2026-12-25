@@ -5,7 +5,7 @@ const foods=[...sugars,'protein','fat'];
 const shared=(ids,...row)=>Object.fromEntries(ids.map(id=>[id,row]));
 const glucose=(...row)=>shared(sugars,...row);
 const disaccharides=(...row)=>shared(['lactose','sucrose'],...row);
-const sugarSource={
+export const sugarSource={
  starch:'При переваривании крахмала образуется глюкоза.',
  lactose:'Здесь следим за глюкозой из лактозы. Путь галактозы показан в печени.',
  sucrose:'Здесь следим за глюкозой из сахарозы. Путь фруктозы показан в печени.'

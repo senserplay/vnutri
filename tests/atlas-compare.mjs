@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {comparisons} from '../prototypes/atlas/comparisons.js';
+import {comparisons} from '../src/atlas/comparisons.js';
 import {campaigns} from '../src/quest-data.js';
 import {routeTree} from '../src/atlas/segments.js';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const url=process.env.COMPARE_URL||new URL('../../Сравнение веществ — 19 участков.html',import.meta.url).href;
+const url=process.env.COMPARE_URL||(process.env.TEST_BASE_URL||'http://127.0.0.1:4173')+'/?mode=atlas&demo=1';
 const br=await chromium.launch({channel:'chrome',headless:true});
 const errors=[];
 const sites=Object.keys(comparisons);

@@ -3,6 +3,7 @@ import {campaigns} from '../quest-data.js';
 import {finishedCampaigns,loadQuest} from '../quest-engine.js';
 import {routeTree} from './segments.js';
 import {registerAtlas} from './atlas.js';
+import {compareSites} from './compare.js';
 
 const params=new URLSearchParams(location.search);
 const demo=params.get('demo')==='1';
@@ -39,12 +40,17 @@ if(!count){
  const status=demo?'Демо · все маршруты доступны':`Открыто ${count} из ${campaigns.length}`;
  const hasLocks=count<campaigns.length;
  const hint=demo?'Без сохранения':hasLocks?'Чтобы открыть вещество, пройдите его экспедицию.':'Все экспедиции пройдены';
- const cssUrl=new URL('./atlas.css',import.meta.url);
- const res=await fetch(cssUrl);
- if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
- const css=(await res.text()).replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
+ const styles=await Promise.all(['atlas.css','compare.css'].map(async file=>{
+  const res=await fetch(new URL(file,import.meta.url));
+  if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
+  return res.text()
+ }));
+ const css=styles.join('\n').replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
  const assets={silhouette:'assets/atlas-silhouette.webp',organs:'assets/atlas-organs.webp',micro:'assets/atlas-micro.webp',details:'assets/atlas-detail.webp'};
- registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route'),startOverview:demo&&params.get('overview')==='1'});
+ // Navigation opens the comparison. Expedition links resume their own route.
+ const initialId=params.get('route');
+ const startOverview=params.has('overview')?params.get('overview')==='1':!unlocked.includes(initialId);
+ registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId,startOverview,renderDetail:compareSites});
  root.innerHTML=nav+`<main id="main">
   <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint">${hint}</span>${demo?homeLink:demoLink}</div>
   <nutrient-atlas></nutrient-atlas>
