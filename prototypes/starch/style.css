@@ -25,6 +25,8 @@ h1{font-size:clamp(23px,2.4vw,40px);line-height:1.16;letter-spacing:-.03em;outli
 #map{display:block;width:100%;height:clamp(415px,calc(100svh - 300px),49vw);overflow:hidden}
 #map text{font:700 19px Manrope,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0a2b31;stroke-width:6;stroke-linejoin:round;text-anchor:middle}
 #map .mini{font-size:16px;fill:var(--sage)}
+#map .blood{fill:#ffb5a0}
+#map .lymph{fill:#b5ed9c}
 #map .mark{font-size:18px;fill:var(--sea);stroke:none}
 #map .ray{fill:none;stroke:#e2c481;stroke-width:1.6}
 #map .path{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-dasharray:6 8}

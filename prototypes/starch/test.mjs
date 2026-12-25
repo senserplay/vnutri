@@ -83,7 +83,36 @@ try{
  await jump('st-entry');
  await p.keyboard.press('2');await q('#next').click();
  assert.equal(await q('body').getAttribute('data-scene'),'st-exit');
+ // Both vessels must be visible deep inside the lens. Express the target
+ // zones in the original 750 x 500 illustration, independent of screen size.
+ const checkExit=async()=>{
+  await jump('st-exit');
+  const targets=await p.evaluate(()=>{
+   const image=document.querySelector('#scene use[href="#enter"]').transform.baseVal.consolidate().matrix;
+   const lens=document.querySelector('#window circle');
+   return [0,2].map(i=>{
+    const d=document.querySelector('[data-line="'+i+'"] .path');
+    const end=d.getPointAtLength(d.getTotalLength());
+    const local=end.matrixTransform(image.inverse());
+    const margin=lens.r.baseVal.value-Math.hypot(end.x-lens.cx.baseVal.value,end.y-lens.cy.baseVal.value);
+    return {x:local.x,y:local.y,margin}
+   })
+  });
+  for(const [i,t] of targets.entries()){
+   assert(t.margin>60,'Target near the lens edge');
+   assert(t.x>563&&t.x<698&&Math.abs(t.y-[180,360][i])<24,'Path outside the vessel');
+  }
+  await q('[data-choice="0"]').click();await q('#next').waitFor();
+  assert(await p.evaluate(()=>{
+   const d=document.querySelector('[data-line="0"] .path'),end=d.getPointAtLength(d.getTotalLength());
+   const m=document.querySelector('#chip').transform.baseVal.consolidate().matrix;
+   return Math.hypot(m.e-end.x,m.f-end.y)<1
+  }));
+ };
+ await p.setViewportSize({width:390,height:844});await checkExit();
+ await p.setViewportSize({width:1280,height:800});
  await p.emulateMedia({reducedMotion:'no-preference'});
+ await checkExit();
  await jump('cell-carbon');
  await q('[data-pin="1"] circle').click();await q('#next').waitFor();
  assert(await p.evaluate(()=>{const path=document.querySelector('[data-line="1"] .path'),t=path.getPointAtLength(path.getTotalLength()),m=document.querySelector('#chip').transform.baseVal.consolidate().matrix;return Math.hypot(m.e-t.x,m.f-t.y)<1}));

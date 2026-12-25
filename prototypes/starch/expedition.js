@@ -18,8 +18,8 @@ const details={
  mouth:['mouth',480,284,'Ротовая полость'],
  pancreas:['pancreas',415,309,'Поджелудочная железа'],
  villus:['bowel',530,121,'Щёточная кайма'],
- entry:['bowel',397,275,'Просвет кишки'],exit:['bowel',573,277,'Энтероцит'],
- muscle:['muscleCell',393,251,'Мембрана мышцы'],cell:['muscleCell',574,250,'Цитозоль'],
+ entry:['bowel',403,275,'Просвет кишки'],exit:['bowel',472,250,'Выход к сосудам'],
+ muscle:['muscleCell',378,218,'Мембрана мышцы'],cell:['muscleCell',493,235,'Мышечная клетка'],
  fibre:['muscleCell',556,292,'Мышечное волокно'],mito:['muscleCell',556,298,'Митохондрия'],
  brain:['brain',550,274,'Барьер мозга'],neuron:['brain',460,279,'Нейрон'],
  fat:['adipose',559,280,'Адипоцит'],hepatocyte:['liver',566,286,'Гепатоцит']
@@ -57,27 +57,38 @@ function tissue(name){
  const size=name==='pancreas'?418:name==='neuron'?418:376;
  return `<svg x="${565-size/2}" y="${280-size/2}" width="${size}" height="${size}" viewBox="${x} ${y} ${w} ${h}" overflow="hidden"><use href="#plate${sheet}"/></svg>`;
 }
+// The same illustration is framed differently on each side of the membrane.
+// Keep the full height of the lens covered and allow space for the token.
+const frames={
+ entry:['enter',252,1.04],
+ exit:['enter',73,1],
+ muscle:['cell',174,.92],
+ cell:['cell',119,.92]
+};
 function lens(s){
  const [focus,x,y,caption]=details[s.art], a=anatomy(.79,360,154,[focus],['upper','mouth','stomach','bowel','liver','pancreas','duodenum','lungs','system','brain','muscleCell','adipose']);
  const pin=a.pointAt(focus);
  source=[x,y];
  spots=[[872,146],[872,280],[872,414]];
  const gut=['entry','exit'].includes(s.art),cell=['muscle','cell'].includes(s.art);
- const picture=gut||cell?`<use href="#${gut?'enter':'cell'}" x="190" y="30"/>`:tissue(s.art);
+ const [image,left,scale]=frames[s.art]||[];
+ const picture=image?`<use href="#${image}" transform="translate(${left} ${280-250*scale}) scale(${scale})"/>`:tissue(s.art);
  let field=a.html+beam(...pin)+ring(pin,17)+dot(...pin,5,'#ffce78','#09252a')+
   dot(565,280,240,'#08282e')+dot(565,280,232,'url(#water)','#89ac9c',1)+
   `<g clip-path="url(#window)">${picture}</g>`+
   '<circle cx="565" cy="280" r="236" fill="none" stroke="#92b9af" stroke-width="3" stroke-dasharray="1 9"/>'+
   textAt(565,548,caption)+textAt(Math.max(100,pin[0]),pin[1]+43,locations[focus],'mini');
  if(gut){
-  field+=textAt(568,135,'Энтероцит','mini');
-  if(s.art==='entry')paths=[188,275,359].map(yy=>`M397 275 Q443 ${yy} 507 ${yy}`);
-  else{
-   paths=['M573 277Q623 216 730 216','','M573 277Q621 385 718 387'];
-   field+=textAt(706,181,'Кровь','mini')+textAt(701,360,'Лимфа','mini');
+  if(s.art==='entry'){
+   field+=textAt(649,153,'Энтероцит','mini');
+   paths=[188,275,359].map(yy=>`M${pos(source)} Q493 ${yy} 570 ${yy}`);
+  }else{
+   paths=[`M${pos(source)} C551 247 572 213 691 213`,'',`M${pos(source)} C568 261 548 388 658 388`];
+   field+=textAt(488,159,'Энтероцит','mini')+textAt(661,151,'Кровь','blood')+textAt(663,326,'Лимфа','lymph');
   }
  }else if(s.art==='muscle'){
-  paths=['M393 251Q457 228 535 251','','M393 251Q457 228 535 251'];
+  const inward=`M${pos(source)} Q446 207 523 232`;
+  paths=[inward,'',inward];
  }else if(s.art==='pancreas'){
   field+=textAt(560,142,'Секрет железы','mini')+textAt(522,430,'Просвет кишки','mini');
   const enzyme='M691 270 Q560 240 423 309';
@@ -87,7 +98,7 @@ function lens(s){
  }else if(id==='fatGlucose'){
   source=[371,282];paths=Array(3).fill('M371 282 L489 282')
  }
- if(cell)field+=textAt(604,159,'Цитозоль','mini')+textAt(692,390,'Митохондрия','mini');
+ if(cell)field+=textAt(554,152,'Цитозоль','mini')+textAt(s.art==='cell'?641:663,279,'Митохондрия','mini');
  return field
 }
 function body(s){
