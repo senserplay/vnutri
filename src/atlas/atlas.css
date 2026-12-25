@@ -143,5 +143,6 @@ input::-moz-range-thumb{background:var(--current);border:0}
 @media(max-width:620px){
  #viewport:not(.large),#viewport.large{height:clamp(265px,calc(100svh - var(--site-bar,0px) - 328px),590px)}
 }
-nav button:disabled{opacity:.48;cursor:not-allowed}
-nav button:disabled svg{color:#c3d1ca}
+nav [data-locked]{color:#b5cbc9}
+nav [data-locked] svg{color:inherit}
+nav [data-locked]:is(:hover,:focus-visible){color:var(--gold)}

@@ -171,6 +171,8 @@ window.addEventListener('resize',()=>requestAnimationFrame(()=>{
 function render(focus=false){
  // A refresh in an active journey should reopen that journey. The bare URL stays a menu.
  const url=new URL(location.href);
+ if(mode!=='menu')url.searchParams.delete('campaign');
+ else if(url.searchParams.has('campaign'))url.searchParams.set('campaign',selected);
  if(mode==='play')url.searchParams.set('resume','1');
  else url.searchParams.delete('resume');
  if(url.href!==location.href)history.replaceState(history.state,'',url);
@@ -211,7 +213,10 @@ document.addEventListener('dragover',event=>{if(drag&&event.target.closest('[dat
 document.addEventListener('dragleave',event=>event.target.closest('[data-choice],[data-map-choice]')?.classList.remove('drop-target'));
 document.addEventListener('drop',event=>{const el=event.target.closest('[data-choice],[data-map-choice]');if(el&&drag){event.preventDefault();drag=false;choose(el.dataset.choice||el.dataset.mapChoice)}});
 document.addEventListener('dragend',()=>{drag=false;document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'))});
-if(new URLSearchParams(location.search).has('resume') && (theoryRead.has('started:'+quest.campaignId)||quest.attempts.length||quest.index>0||quest.status==='complete')) mode=theoryRead.has('intro:'+quest.campaignId)?'play':'briefing';
+// Links from locked map routes only preselect a mission. Starting it still requires confirmation.
+const entry=new URLSearchParams(location.search);
+if(entry.has('resume') && (theoryRead.has('started:'+quest.campaignId)||quest.attempts.length||quest.index>0||quest.status==='complete')) mode=theoryRead.has('intro:'+quest.campaignId)?'play':'briefing';
+else if(campaigns.some(c=>c.id===entry.get('campaign')))selected=entry.get('campaign');
 render(mode==='play');
 if(mode==='play'&&quest.status==='resolved'){
  const next=$('[data-action="next"]');

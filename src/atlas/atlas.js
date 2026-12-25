@@ -1,5 +1,5 @@
 // Shared renderer for the website and the single-file preview.
-export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null}){
+export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null,onLock}){
 const available=routes.filter(r=>unlocked.includes(r.id));
 const limited=available.length<routes.length;
 const saveKey='nutrient-atlas-v1';
@@ -238,7 +238,13 @@ class NutrientAtlas extends HTMLElement{
   this.progress=new Map();
   const savedId=this.restore();
   this.route=available.find(r=>r.id===initialId)||available.find(r=>r.id===savedId)||available[0];this.overview=false;this.filter=null;
-  const tabs=routes.map(({id,name})=>`<button data-route="${id}" ${unlocked.includes(id)?'':'disabled title="Сначала завершите экспедицию «'+name+'»"'} style="--tint:${color[id]}" aria-pressed="false"><svg viewBox="0 0 32 26" width="32" height="26" fill="#0a2227" stroke="currentColor" stroke-width="2" aria-hidden="true">${routeShapes[id]}</svg>${name}<span class="meter"></span></button>`).join('');
+  const tabs=routes.map(({id,name})=>{
+   if(!unlocked.includes(id))return `<button data-locked="${id}" aria-label="${name} — маршрут закрыт. Как открыть?">
+    <svg viewBox="0 0 26 26" width="24" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+     <rect x="5.5" y="11" width="15" height="12" rx="3"/><path d="M8.5 11V8a4.5 4.5 0 0 1 9 0v3M13 16v2"/>
+    </svg>${name}</button>`;
+   return `<button data-route="${id}" style="--tint:${color[id]}" aria-pressed="false"><svg viewBox="0 0 32 26" width="32" height="26" fill="#0a2227" stroke="currentColor" stroke-width="2" aria-hidden="true">${routeShapes[id]}</svg>${name}<span class="meter"></span></button>`
+  }).join('');
   view.innerHTML=`<style>${css.replace(/@font-face\s*\{[^}]+\}/g,'')}</style>
    <div class="frame">
     <header><h1>Итоговая карта</h1><nav aria-label="Вещество"><button id="allRoutes" hidden>Все</button>${tabs}</nav>
@@ -259,12 +265,17 @@ class NutrientAtlas extends HTMLElement{
   this.layers=[...view.querySelectorAll('[data-part]')];
   this.tabs=[...view.querySelectorAll('[data-route]')];
   const q=this.el;
+  for(const tab of view.querySelectorAll('[data-locked]'))tab.onclick=()=>{
+   this.stop();
+   onLock?.(tab.dataset.locked)
+  };
   for(const tab of this.tabs)tab.onclick=()=>{
+   onLock?.(null);
    if(this.overview)this.filterBy(tab.dataset.route);
    else this.select(tab.dataset.route)
   };
-  q('allRoutes').onclick=()=>this.filterBy(null);
-  q('whole').onclick=()=>{this.stop();this.overview=!this.overview;this.filter=this.overview&&available.length===1?available[0]:null;this.render()};
+  q('allRoutes').onclick=()=>{onLock?.(null);this.filterBy(null)};
+  q('whole').onclick=()=>{onLock?.(null);this.stop();this.overview=!this.overview;this.filter=this.overview&&available.length===1?available[0]:null;this.render()};
   q('reset').title='Сбросить просмотр карты';
   q('reset').setAttribute('aria-label',q('reset').title);
   q('reset').onclick=()=>{
@@ -464,7 +475,7 @@ class NutrientAtlas extends HTMLElement{
   q('allRoutes').hidden=!full||available.length===1;
   q('allRoutes').setAttribute('aria-pressed',full&&!selected);
   q('reset').hidden=full;
-  for(const c of routes){
+  for(const c of available){
    const state=this.progress.get(c.id);
    if(state)for(const step of state.opened)for(const id of step.parts)shown.add(id);
    const tab=this.tabs.find(t=>t.dataset.route===c.id);

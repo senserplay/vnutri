@@ -15,11 +15,15 @@ body.atlas-page{background:#0a2026}
 .atlas-status{padding:2px clamp(16px,2.1vw,48px);background:#14343b;color:#bed3cc;font-size:14px}
 .atlas-status strong{color:#fff4df}
 .atlas-status.is-demo strong,.atlas-status a,.atlas-intro a.atlas-demo{color:#ffce81}
-.atlas-status a{margin-left:auto}
+.atlas-status>a{margin-left:auto}
+.atlas-hint a{display:inline}
 .atlas-status a:hover,.atlas-intro a.atlas-demo:hover{color:#fff4df}
 .atlas-page nutrient-atlas{--site-bar:90px}
 @media(max-width:850px){
- .atlas-status span{display:none}
+ .atlas-status:not(.has-locks) .atlas-hint{display:none}
+ .atlas-status.has-locks{flex-wrap:wrap;row-gap:0;padding-bottom:8px}
+ .has-locks .atlas-hint{order:3;flex-basis:100%;line-height:1.55}
+ .atlas-page .has-locks+nutrient-atlas{--site-bar:120px}
  .atlas-intro{max-width:62%;padding:28px}
  .atlas-welcome img{width:59%}
 }
@@ -32,4 +36,5 @@ body.atlas-page{background:#0a2026}
  .atlas-status{font-size:12px;gap:6px;padding:0 12px}
  .atlas-status a{min-height:36px}
  .atlas-page nutrient-atlas{--site-bar:118px}
+ .atlas-page .has-locks+nutrient-atlas{--site-bar:145px}
 }

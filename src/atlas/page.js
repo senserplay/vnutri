@@ -28,7 +28,7 @@ if(!count){
  const name=campaigns.find(c=>c.id===current.campaignId).name;
  root.innerHTML=nav+`<main id="main" class="atlas-welcome">
   <div class="atlas-intro"><h1>Итоговая карта</h1>
-   <p>Завершите экспедицию, чтобы открыть путь вещества на карте. После пяти экспедиций можно сравнить все маршруты.</p>
+   <p>Каждая пройденная экспедиция открывает один путь на карте. Например, завершите «Крахмал», чтобы увидеть его маршрут.</p>
    <div class="atlas-links"><a class="q-start" href="${started?'./?resume=1':'./'}">${started?'Продолжить · '+name:'Выбрать экспедицию'}</a>
    ${demoLink}</div>
    <p class="atlas-note">В демо доступны все пять веществ. Результаты не сохраняются.</p>
@@ -37,15 +37,26 @@ if(!count){
  </main>`;
 }else{
  const status=demo?'Демо · все маршруты доступны':`Открыто ${count} из ${campaigns.length}`;
- const hint=demo?'Без сохранения':count<campaigns.length?'Завершите другие экспедиции, чтобы открыть их пути.':'Все экспедиции пройдены';
+ const hasLocks=count<campaigns.length;
+ const hint=demo?'Без сохранения':hasLocks?'Чтобы открыть вещество, пройдите его экспедицию.':'Все экспедиции пройдены';
+ function onLock(id){
+  if(!hasLocks)return;
+  const message=root.querySelector('.atlas-hint');
+  const campaign=campaigns.find(c=>c.id===id);
+  if(!campaign){message.textContent=hint;return}
+  const link=document.createElement('a');
+  link.href='./?campaign='+campaign.id;
+  link.textContent='пройдите экспедицию «'+campaign.name+'» →';
+  message.replaceChildren('Чтобы открыть путь, ',link)
+ }
  const cssUrl=new URL('./atlas.css',import.meta.url);
  const res=await fetch(cssUrl);
  if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
  const css=(await res.text()).replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
  const assets={body:'assets/game-world-v2.webp',wall:'assets/enterocyte-world.webp',cell:'assets/cell-world.webp',out:'assets/circulation-atlas.svg'};
- registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route')});
+ registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route'),onLock});
  root.innerHTML=nav+`<main id="main">
-  <div class="atlas-status ${demo?'is-demo':''}"><strong>${status}</strong><span>${hint}</span>${demo?homeLink:demoLink}</div>
+  <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint" role="status" aria-atomic="true">${hint}</span>${demo?homeLink:demoLink}</div>
   <nutrient-atlas></nutrient-atlas>
  </main>`;
 }
