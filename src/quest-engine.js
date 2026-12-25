@@ -106,12 +106,31 @@ function restore(raw) {
   if(raw.index!==restored.index||raw.status!==restored.status)return null;
   return restored;
 }
+// A new quest replaces the active save, but completed expeditions remain available.
+const completionKey=id=>'nutrient-finished-v1:'+id;
+function rememberFinish(storage,quest){
+  if(quest?.status==='complete'){
+    try{storage?.setItem(completionKey(quest.campaignId),'1')}catch{}
+  }
+}
+export function finishedCampaigns(storage) {
+  const active=loadQuest(storage);
+  return campaigns.filter(c=>{
+    if(active.status==='complete'&&active.campaignId===c.id)return true;
+    try{return storage?.getItem(completionKey(c.id))==='1'}catch{return false}
+  }).map(c=>c.id);
+}
 export function loadQuest(storage) {
-  try {const text=storage?.getItem(QUEST_STORAGE_KEY);return text?(restore(JSON.parse(text))||createQuest()):createQuest();}
+  try {
+    const text=storage?.getItem(QUEST_STORAGE_KEY);
+    const saved=text?restore(JSON.parse(text)):null;
+    rememberFinish(storage,saved);
+    return saved||createQuest();
+  }
   catch{return createQuest();}
 }
 export function saveQuest(storage,state) {
-  try {const safe=restore(state);if(!safe||!storage?.setItem)return false;storage.setItem(QUEST_STORAGE_KEY,JSON.stringify(safe));return true;}
+  try {const safe=restore(state);if(!safe||!storage?.setItem)return false;storage.setItem(QUEST_STORAGE_KEY,JSON.stringify(safe));rememberFinish(storage,safe);return true;}
   catch{return false;}
 }
 

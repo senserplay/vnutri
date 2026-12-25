@@ -1,0 +1,35 @@
+body.atlas-page{background:#0a2026}
+.atlas-page .learning-nav{justify-content:center;padding-block:6px;gap:0 clamp(16px,3vw,56px)}
+.atlas-page #app{max-width:2100px;margin:auto}
+.atlas-page .atlas-welcome{max-width:1650px;margin:auto;min-height:calc(100svh - 52px);position:relative;display:grid;align-items:center;overflow:hidden;background:#062e32;isolation:isolate}
+.atlas-welcome img{width:63%;height:100%;object-fit:cover;position:absolute;right:0;top:0;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 38%)}
+.atlas-intro{max-width:min(54%,780px);padding:56px clamp(36px,6vw,112px)}
+.atlas-intro h1{font-size:clamp(34px,4.1vw,76px);line-height:1.12;letter-spacing:-.04em;margin-bottom:20px}
+.atlas-intro p{max-width:42ch;font-size:clamp(16px,1.35vw,22px);color:#e1eee6;line-height:1.6}
+.atlas-links,.atlas-status{display:flex;align-items:center;gap:14px 22px}
+.atlas-links{flex-wrap:wrap;margin:30px 0 16px}
+.atlas-intro p.atlas-note{font-size:14px;color:#bed3cc}
+.atlas-links a,.atlas-status a{font-weight:700;display:inline-flex;align-items:center;min-height:38px;text-underline-offset:4px}
+.atlas-links a.q-start{padding:12px 20px;color:#102b32;background:#f4bd64;text-decoration:none;border-radius:10px}
+.atlas-links a.q-start:hover{background:#ffd287}
+.atlas-status{padding:2px clamp(16px,2.1vw,48px);background:#14343b;color:#bed3cc;font-size:14px}
+.atlas-status strong{color:#fff4df}
+.atlas-status.is-demo strong,.atlas-status a,.atlas-intro a.atlas-demo{color:#ffce81}
+.atlas-status a{margin-left:auto}
+.atlas-status a:hover,.atlas-intro a.atlas-demo:hover{color:#fff4df}
+.atlas-page nutrient-atlas{--site-bar:90px}
+@media(max-width:850px){
+ .atlas-status span{display:none}
+ .atlas-intro{max-width:62%;padding:28px}
+ .atlas-welcome img{width:59%}
+}
+@media(max-width:620px){
+ .atlas-page .learning-nav{padding:5px 8px;gap:0 12px}
+ .atlas-page .atlas-welcome{display:flex;flex-direction:column-reverse;min-height:0;justify-content:flex-end}
+ .atlas-intro{max-width:100%;padding:0 22px 24px;margin-top:-20px}
+ .atlas-welcome img{position:relative;width:100%;height:clamp(155px,36svh,310px);object-position:center 36%;mask-image:linear-gradient(to top,transparent,#000 29%)}
+ .atlas-links{margin-top:22px}
+ .atlas-status{font-size:12px;gap:6px;padding:0 12px}
+ .atlas-status a{min-height:36px}
+ .atlas-page nutrient-atlas{--site-bar:118px}
+}
