@@ -1,4 +1,6 @@
 const segments={
+  "firstMouth": ["mouth", "Начинаем в ротовой полости", "Пища смешивается со слюной. После глотания пищевой комок проходит через глотку в пищевод."],
+  "firstStomach": ["upper", "Из пищевода в желудок", "Сокращения стенки пищевода продвигают пищу в желудок. Там она перемешивается с желудочным соком."],
   "st-mouth": ["mouth saliva", "Во рту начинается расщепление", "Слюнная α-амилаза разрезает цепи крахмала на более короткие фрагменты."],
   "st-stomach": ["upper gut duodenum", "Из желудка в тонкую кишку", "В кислой среде амилаза слюны теряет активность. Пища проходит в двенадцатиперстную кишку."],
   "st-amylase": ["pancreas amylase", "Фермент приходит в кишку", "Панкреатическая α-амилаза образует мальтозу, мальтотриозу и декстрины."],
@@ -89,6 +91,9 @@ export function routeTree({id,name,scenes}){
  const fork=(key,choices)=>({...stage(key),choices});
  const way=(label,keys)=>({label,steps:keys.map(k=>typeof k==='string'?stage(k):k)});
  const base=scenes.slice(0,-1).map(s=>s.id);
+ // Reveal the mouth before stages that used to open a whole digestive tract.
+ if(id==='protein')base.unshift('firstMouth');
+ else if(id!=='starch')base.unshift('firstMouth','firstStomach');
  const respiration=['krebs','chain','cell-work','cell-carbon'];
  let root;
  if(id==='fat'){

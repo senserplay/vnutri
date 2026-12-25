@@ -33,7 +33,7 @@ if(!count){
    ${demoLink}</div>
    <p class="atlas-note">В демо доступны все пять веществ. Результаты не сохраняются.</p>
   </div>
-  <img src="assets/game-world-v2.webp" alt="">
+  <img src="assets/atlas-silhouette.webp" alt="Силуэт человека">
  </main>`;
 }else{
  const status=demo?'Демо · все маршруты доступны':`Открыто ${count} из ${campaigns.length}`;
@@ -43,7 +43,7 @@ if(!count){
  const res=await fetch(cssUrl);
  if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
  const css=(await res.text()).replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
- const assets={body:'assets/game-world-v2.webp',wall:'assets/enterocyte-world.webp',cell:'assets/cell-world.webp',out:'assets/circulation-atlas.svg'};
+ const assets={silhouette:'assets/atlas-silhouette.webp',organs:'assets/atlas-organs.webp',micro:'assets/atlas-micro.webp',details:'assets/atlas-detail.webp'};
  registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route'),startOverview:demo&&params.get('overview')==='1'});
  root.innerHTML=nav+`<main id="main">
   <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint">${hint}</span>${demo?homeLink:demoLink}</div>

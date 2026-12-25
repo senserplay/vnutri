@@ -56,8 +56,9 @@ try{
    if(i)assert(buttons[i-1].bottom<b.top)
   }
   await click('[data-end=brain]');await click('#next');await click('#next');await click('#next');
-  if(width<620)for(const key of ['brain','neuron','neuronATP']){
-   const title=await page.locator('[data-part='+key+'] text').first().boundingBox();
+  assert.equal(await page.locator('#lensTitle').innerText(),'Нейрон');
+  for(const key of ['#silhouette','#magnification','#lensTitle','#lensEdge']){
+   const title=await page.locator(key).boundingBox();
    assert(title.x>=box.x-1&&title.x+title.width<=box.x+box.width+1,key+' outside view');
   }
   if(width===390)await shot('cells-phone-brain');
