@@ -1,6 +1,6 @@
 // Coordinates refer to a single, fixed front view. A lens is a change of
 // scale at the highlighted site, never another leg of a nutrient's route.
-export function anatomy(assets,renderDetail){
+export function anatomy(assets,renderDetail,routeLayers){
  const sprites={
   upper:[2,244,6,239,707],duodenum:[2,771,28,614,665],bile:[2,1609,7,393,687],
   brain:[0,14,46,403,352],lungs:[0,436,8,376,396],heart:[0,891,10,306,404],
@@ -198,7 +198,7 @@ export function anatomy(assets,renderDetail){
     if(['Enter',' '].includes(e.key)){e.preventDefault();inspect(node.dataset.inspect)}
    })
   });
-  let visible=new Set(),fork=false;
+  let visible=new Set(),fork=false,comparing=false;
   function display(id){
    focus=id;
    const source=siteOf(id);
@@ -221,7 +221,10 @@ export function anatomy(assets,renderDetail){
    q('origin').setAttribute('cx',pointFor(id)[0]);
    q('origin').setAttribute('cy',pointFor(id)[1]);
    q('cursor').style.visibility=inspecting&&focus!==travelSite?'hidden':'';
-   renderDetail?.(view,id);
+   renderDetail?.(view,id,comparing?{
+    routeLayers,inspect,
+    sites:opened.map(key=>[key,detail[key]?.[1]??byId.get(key)[6]])
+   }:null);
    layout()
   }
   const svg=view.querySelector('.panorama');
@@ -245,7 +248,10 @@ export function anatomy(assets,renderDetail){
    svg.setAttribute('viewBox',narrow?'369 0 1034 720':'0 0 1460 720');
    const [x,y]=pointFor(focus);
    const comparing=view.querySelector('.canvas').classList.contains('comparing')&&!narrow;
-   const lx=narrow?1120:comparing?1150:1160,ly=narrow?244:comparing?170:287,scale=narrow?1.14:comparing?0.71:1,r=206*scale;
+   const compact=comparing&&view.querySelectorAll('[data-food]').length<=3;
+   const lx=narrow?1120:comparing?1150:1160;
+   const ly=narrow?244:compact?217:comparing?170:287;
+   const scale=narrow?1.14:compact?0.94:comparing?0.71:1,r=206*scale;
    q('loupe').setAttribute('transform',`translate(${lx} ${ly}) scale(${scale})`);
    // External tangents meet both circles exactly, even when the source is above the lens.
    const dx=lx-x,dy=ly-y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),b=Math.acos((20-r)/d);
@@ -287,6 +293,8 @@ export function anatomy(assets,renderDetail){
    })
   }
   function update(parts,stage,overview,choosing){
+   const lastFocus=comparing?focus:null;
+   comparing=Boolean(overview&&renderDetail);
    visible=parts;fork=choosing;inspecting=false;
    const last=stage.parts.at(-1);
    travelSite=last==='upper'?'stomach':getLens(last);
@@ -303,11 +311,11 @@ export function anatomy(assets,renderDetail){
     const show=opened.includes(node.dataset.label)&&!fork;
     node.classList.toggle('open',show);
     node.setAttribute('tabindex',show?'0':'-1');
-    node.querySelector('.outcome').textContent=overview?result[node.dataset.label]??'':'';
+    node.querySelector('.outcome').textContent=overview&&!comparing?result[node.dataset.label]??'':'';
    }
    q('cursor').style.display=overview?'none':'';
    q('cursor').setAttribute('transform',`translate(${pointFor(travelSite).join(' ')})`);
-   const primary=overview?'bowel':travelSite;
+   const primary=overview?(opened.includes(lastFocus)?lastFocus:'bowel'):travelSite;
    display(opened.includes(primary)?primary:opened[0])
   }
   return {update,layout}

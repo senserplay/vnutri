@@ -14,8 +14,8 @@ const css=(await read('../../src/atlas/atlas.css')+(compare?await read('compare.
 const drawing=(await read('../../src/atlas/anatomy.js')).replace('export function anatomy','function anatomy');
 const component=(await read('../../src/atlas/atlas.js')).replace("import {anatomy} from './anatomy.js';",()=>drawing).replace('export function registerAtlas','function registerAtlas');
 const startOverview=compare||process.argv.includes('--overview');
-const extra=compare?await read('compare.js'):'';
+const extra=compare?(await read('comparisons.js')).replace('export const comparisons','const comparisons')+'\n'+await read('compare.js'):'';
 const options=JSON.stringify({assets,routes,css,startOverview});
-const js=component+'\n'+extra+'\nregisterAtlas('+(compare?'Object.assign('+options+',{renderDetail:compareVillus})':options)+');';
-await writeFile(new URL(compare?'../../../Сравнение веществ — ворсинка.html':startOverview?'../../../Итоговая карта — силуэт.html':'../../../Маршрут на силуэте.html',import.meta.url),
+const js=component+'\n'+extra+'\nregisterAtlas('+(compare?'Object.assign('+options+',{renderDetail:compareSites})':options)+');';
+await writeFile(new URL(compare?'../../../Сравнение веществ — 19 участков.html':startOverview?'../../../Итоговая карта — силуэт.html':'../../../Маршрут на силуэте.html',import.meta.url),
  `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Карта маршрутов · Внутри</title><style>body{margin:0;background:#0a2026;color:#fff4df}</style></head><body><nutrient-atlas></nutrient-atlas><script>${js}</script></body></html>`);

@@ -1,33 +1,51 @@
 .comparing .detail-title,.comparing #lensPlace{position:relative;width:fit-content;margin-inline:auto;text-shadow:0 1px 3px #072c32,1px 0 2px #072c32}
 .comparing #detailFacts{display:none}
-.comparing #magnification{width:min(450px,41%)!important}
+.comparing #magnification{width:min(490px,41%)!important}
+.comparing #lensPlace{display:flex;align-items:center;justify-content:center;gap:7px;min-height:23px;padding:0 5px}
+.comparing #lensPlace:is(:hover,:focus-within){color:#fff4df}
+.comparing #lensPlace:has(:focus-visible){outline:2px solid currentColor;border-radius:4px}
+#sitePicker{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;font:500 16px AtlasManrope,sans-serif}
 .blood{color:#ffa38d}
 .lymph{color:#9ce7a4}
 #vesselMarks text{paint-order:stroke;stroke:#0b3035;stroke-width:6;stroke-linejoin:round}
-#absorption{position:absolute;left:var(--diagram-center);width:min(39%,var(--diagram-width));transform:translateX(-50%);top:60%;height:38%;display:grid;grid-template-rows:repeat(5,1fr)}
+.comparing .trail.traced{stroke:var(--current);stroke-width:3.5}
+.comparing .trail.faded{opacity:.13}
+.comparing [data-part]:has(.faded) .rim{opacity:.12}
+#absorption{
+ position:absolute;left:var(--diagram-center);width:min(40%,var(--diagram-width));transform:translateX(-50%);
+ bottom:1.6%;height:38%;display:grid;grid-auto-rows:1fr;align-content:start
+}
+#absorption:not(:has(> :nth-child(4))){height:25%;grid-auto-rows:minmax(0,1fr)}
+#absorption:has(> :only-child){height:13%;bottom:8%}
 #absorption button{
- display:grid;justify-content:stretch;grid-template-columns:7% 21% 5% minmax(0,1fr) 21%;gap:1%;align-items:center;text-align:left;
- border-radius:0;border-bottom:1px solid #75b9ac38;min-height:0;padding:0 6px;font-size:clamp(12px,1vw,18px);
- line-height:1.21;font-weight:500;letter-spacing:-.01em
+ display:grid;justify-content:stretch;grid-template-columns:7% 20% 5% minmax(0,1fr) 5% 25%;gap:1%;align-items:center;text-align:left;
+ border-radius:0;border-bottom:1px solid #75b9ac38;min-height:0;padding:0 5px;font-size:clamp(12px,min(1.05vw,1.88vh),18px);
+ line-height:1.18;font-weight:500;letter-spacing:-.01em
 }
 #absorption button:last-child{border-bottom-color:transparent}
 #absorption button:is(:hover,[aria-pressed=true]){background:#184147;border-radius:7px;border-color:transparent}
 #absorption button>svg:first-child,#absorption strong{color:var(--food)}
 #absorption svg{width:100%;height:auto}
-#absorption button>svg:nth-child(3){color:#9ebeb9;width:80%}
-.exit{display:flex;align-items:center;gap:8px;font-weight:700}
-.exit svg{max-width:23%}
+#absorption button>svg:not(:first-child){color:#9ebeb9;width:80%}
+#absorption button[aria-pressed=true]>svg{color:var(--food)}
+#absorption span{overflow-wrap:anywhere;hyphens:auto;text-wrap:pretty}
+#absorption .exit{font-weight:700}
+.overview:has(.comparing) #story{max-width:110ch}
+.overview:has(.comparing) footer{min-height:123px;align-items:start}
 @media(min-width:701px) and (max-width:1040px){
- #absorption{width:39%;top:61%}
- #absorption button{font-size:clamp(10px,1.3vw,12px);padding:0 3px}
+ #absorption{width:39%;height:37%}
+ #absorption button{font-size:clamp(10px,1.27vw,12px);padding:0 3px}
  .comparing .detail-title button{min-height:26px}
- .comparing #lensTitle{font-size:15px}
+ .comparing #lensTitle{font-size:min(15px,1.93vw)}
 }
 @media(max-width:700px){
  #viewport:not(.large):has(.comparing){height:auto}
  #viewport:not(.large) .comparing{height:auto}
- #viewport:not(.large) .comparing .panorama{height:clamp(263px,74vw,410px)}
- #viewport:not(.large) #magnification{width:48%!important}
- #viewport:not(.large) #absorption{position:static;transform:none;width:auto;margin:2px 10px 12px;grid-template-rows:repeat(5,44px);height:auto}
+ #viewport:not(.large) .comparing .panorama{height:clamp(277px,77vw,420px)}
+ #viewport:not(.large) .comparing #magnification{width:49%!important}
+ #viewport:not(.large) #absorption{position:static;transform:none;width:auto;margin:2px 10px 12px;grid-auto-rows:minmax(44px,auto);height:auto}
  #viewport:not(.large) #absorption button{font-size:clamp(11px,3.35vw,15px);padding:0 2px}
+ #viewport:not(.large) .comparing .detail-title button{min-width:27px}
+ #viewport:not(.large) .comparing #lensTitle{font-size:clamp(12px,3.55vw,20px);overflow-wrap:anywhere}
+ #viewport:not(.large) .comparing #lensPlace{min-height:27px}
 }

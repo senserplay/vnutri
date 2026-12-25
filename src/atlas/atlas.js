@@ -57,7 +57,7 @@ class NutrientAtlas extends HTMLElement{
     <p id="lock-info-${id}">Чтобы открыть этот путь на карте, завершите экспедицию «${name}».</p>
     <a autofocus href="./?campaign=${id}">К экспедиции «${name}» <span aria-hidden="true">→</span></a>
    </div>`).join('');
-  const drawing=anatomy(assets,renderDetail);
+  const drawing=anatomy(assets,renderDetail,routeLayers);
   view.innerHTML=`<style>${css.replace(/@font-face\s*\{[^}]+\}/g,'')}</style>
    ${notices}
    <div class="frame">
@@ -113,7 +113,13 @@ class NutrientAtlas extends HTMLElement{
    else this.select(tab.dataset.route)
   };
   q('allRoutes').onclick=()=>this.filterBy(null);
-  q('whole').onclick=()=>{this.stop();this.overview=!this.overview;this.filter=this.overview&&available.length===1?available[0]:null;this.render()};
+  q('whole').onclick=()=>{
+   this.stop();
+   if(renderDetail&&this.overview&&this.filter)return this.select(this.filter.id);
+   this.overview=!this.overview;
+   this.filter=this.overview&&available.length===1?available[0]:null;
+   this.render()
+  };
   q('reset').title='Сбросить просмотр карты';
   q('reset').setAttribute('aria-label',q('reset').title);
   q('reset').onclick=()=>{
