@@ -44,7 +44,7 @@ if(!count){
  if(!res.ok)throw new Error('Не удалось загрузить оформление карты');
  const css=(await res.text()).replaceAll('@normal','assets/manrope-500.ttf').replaceAll('@bold','assets/manrope-700.ttf');
  const assets={body:'assets/game-world-v2.webp',wall:'assets/enterocyte-world.webp',cell:'assets/cell-world.webp',out:'assets/circulation-atlas.svg'};
- registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route')});
+ registerAtlas({assets,routes:campaigns.map(routeTree),css,unlocked,storage,initialId:params.get('route'),startOverview:demo&&params.get('overview')==='1'});
  root.innerHTML=nav+`<main id="main">
   <div class="atlas-status ${demo?'is-demo':hasLocks?'has-locks':''}"><strong>${status}</strong><span class="atlas-hint">${hint}</span>${demo?homeLink:demoLink}</div>
   <nutrient-atlas></nutrient-atlas>

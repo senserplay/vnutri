@@ -10,7 +10,9 @@ for(const [id,file] of Object.entries({body:'game-world-v2.webp',wall:'enterocyt
 }
 const routes=campaigns.map(routeTree);
 const css=(await read('../../src/atlas/atlas.css')).replaceAll('@normal',assets.normal).replaceAll('@bold',assets.bold);
-const component=(await read('../../src/atlas/atlas.js')).replace('export function registerAtlas','function registerAtlas');
-const js=component+'\nregisterAtlas('+JSON.stringify({assets,routes,css})+');';
-await writeFile(new URL('../../../Карта путешествия.html',import.meta.url),
+const cells=(await read('../../src/atlas/cells.js')).replace('export function drawCells','function drawCells');
+const component=(await read('../../src/atlas/atlas.js')).replace("import {drawCells} from './cells.js';",()=>cells).replace('export function registerAtlas','function registerAtlas');
+const startOverview=process.argv.includes('--overview');
+const js=component+'\nregisterAtlas('+JSON.stringify({assets,routes,css,startOverview})+');';
+await writeFile(new URL(startOverview?'../../../Итоговая карта — органы и клетки.html':'../../../Карта путешествия.html',import.meta.url),
  `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Карта маршрутов · Внутри</title><style>body{margin:0;background:#0a2026;color:#fff4df}</style></head><body><nutrient-atlas></nutrient-atlas><script>${js}</script></body></html>`);

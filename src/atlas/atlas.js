@@ -1,5 +1,6 @@
+import {drawCells} from './cells.js';
 // Shared renderer for the website and the single-file preview.
-export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null}){
+export function registerAtlas({assets,routes,css,unlocked=routes.map(r=>r.id),initialId,storage=null,startOverview=false}){
 const available=routes.filter(r=>unlocked.includes(r.id));
 const limited=available.length<routes.length;
 const saveKey='nutrient-atlas-v1';
@@ -55,7 +56,6 @@ function panorama(){
  cut('enter','wall','M693 150H873V556H693Z');
  cut('cap','wall','M883 244H1078V353H883Z');
  cut('lymph','wall','M883 398H1078V512H883Z');
- art('tissue','<g mask="url(#cellFade)"><svg x="1111" y="130" width="452" height="420" viewBox="1170 152 344 139" preserveAspectRatio="none"><use href="#mitoArt"/></svg><use href="#mitoArt" mask="url(#details)"/></g>');
  // The arterial and portal arcs are separate. The lymphatic lane joins blood only after the thoracic duct.
  function vessel(key,d,c,w){art(key,`<g filter="url(#paint)" fill="none" stroke-linecap="round"><path d="${d}" stroke="${c[0]}" stroke-width="${w}"/><path d="${d}" stroke="${c[1]}" stroke-width="${w*.74}"/><path d="${d}" stroke="${c[2]}" stroke-width="${w*.24}" transform="translate(0,-5)"/></g>`)}
  const vein='M974 297C1044 247 1028 146 890 151C713 162 693 122 531 133S252 136 198 220Q174 258 145 280';
@@ -65,13 +65,6 @@ function panorama(){
  vessel('system',supply,['#7d2c32','#bc453b','#f68064'],27);
  vessel('venous',lymph,['#525e2c','#80953c','#b9ce66'],25);
  vessel('venous','M1081 372Q1080 328 1106 290',['#7e3036','#bc453b','#ec7e5d'],25);
- // Cell details and excretion are revealed independently of arriving at the tissue.
- cut('mito','mitoArt','M1310 447C1304 404 1348 375 1400 348C1458 316 1513 345 1518 386C1524 443 1460 467 1428 483Q1330 519 1310 447');
- cut('ribosome','mitoArt','M1198 421Q1188 405 1210 399C1224 389 1241 395 1245 416Q1278 436 1241 447L1224 435Q1193 459 1198 421');
- art('lungs','<svg x="1420" y="12" width="128" height="106" viewBox="137 0 356 265"><use href="#drain"/></svg>');
- art('kidneys','<svg x="1391" y="518" width="134" height="107" viewBox="630 0 370 318"><use href="#drain"/></svg>');
- art('drop','<circle cx="1307" cy="537" r="34" fill="url(#oil)" filter="url(#paint)"/><circle cx="1344" cy="545" r="12" fill="url(#oil)"/>');
- art('glycogen','<g filter="url(#paint)">'+Array.from({length:22},(_,i)=>`<circle cx="${1220+Math.cos(i*2.39)*Math.sqrt(i)*6}" cy="${172+Math.sin(i*2.39)*Math.sqrt(i)*5}" r="7" fill="url(#oil)"/>`).join('')+'</g>');
  // Digestion
  stroke('mouth','n','M96 72Q149 75 188 77');pin('mouth',196,77);
  label('mouth',22,28,'Ротовая полость','n',19,'start');
@@ -119,9 +112,6 @@ function panorama(){
  label('lpl',1061,325,'ЛПЛ','f',16);pin('lpl',1106,290,'f');
  stroke('portal','v',vein);label('portal',761,125,'Воротная вена','v',18);
  stroke('system','n',supply);label('system',750,60,'Общий кровоток');
- label('muscleCell',1244,115,'Мышечная клетка','g',19);
- label('aaCell',1132,195,'Клетка ткани','p',15);
- label('adipose',1326,569,'Жировая клетка','f',16);
  stroke('remnants','f','M1097 284C1059 66 1019 27 842 24S430 15 371 66C310 139 225 115 189 177L151 264','secret');
  label('remnants',755,30,'Остатки хиломикронов → печень','f',16);
  // Satellite paths beneath the liver. None is a transport of glycogen.
@@ -135,59 +125,21 @@ function panorama(){
  label('galLiver',269,582,'Глюкозо-1-фосфат → обмен глюкозы','l',16,'start');
  stroke('frLiver','s','M40 316C-9 395 14 619 124 619H258');
  label('frLiver',269,626,'Фруктозо-1-фосфат → триозы → гликолиз','s',16,'start');
- stroke('glut4','g','M1111 290L1195 274');label('glut4',1153,253,'GLUT4','g',17);pin('glut4',1134,285,'g');
- stroke('aaCell','p','M1111 291Q1156 330 1200 331');label('aaCell',1189,356,'Аминокислоты','p',16);
- stroke('faCell','f','M1106 290Q1097 349 1115 409');
- label('faCell',1050,399,'Жирные кислоты','f',15);
- for(const key of ['fatGoal','fatStore'])stroke(key,'f','M1115 411L1180 448');
- pin('glut4',1203,274,'g');
- stroke('glycolysis','g','M1212 274Q1312 277 1343 376');label('glycolysis',1286,269,'Гликолиз','g',17);
- label('glycolysis',1334,307,'Пируват','g',16);
- label('acetyl',1364,351,'Ацетил-КоА','g',15);
- label('krebs',1418,409,'Цикл Кребса','n',17);
- stroke('chain','g','M1387 386Q1382 339 1440 300');
- label('chain',1440,238,'Дыхательная цепь','g',15);
- label('chain',1440,258,'и АТФ-синтаза','g',15);
- stroke('glycogen','g','M1203 264Q1178 217 1211 196');label('glycogen',1295,178,'Гликоген','g',17);
- label('reserve',1293,200,'В мышце','g',15);label('loading',1274,224,'Топливо при нагрузке','g',15);
- pin('proteinGoal',1207,331,'p');stroke('ribosome','p','M1210 335Q1268 352 1230 399');
- label('ribosome',1226,390,'Рибосома','p',16);
- stroke('enzyme','p','M1226 437Q1243 501 1383 474');label('enzyme',1402,479,'Фермент','p',16);
- stroke('reuse','p','M1400 467Q1313 434 1250 420','secret');label('reuse',1290,430,'Повторный синтез','p',15);
- pin('breakdown',1207,331,'p');stroke('skeleton','p','M1216 331Q1304 334 1333 395');
- stroke('nitrogen','p','M1204 340C1168 413 1127 461 1156 560');
- art('nitrogen','<g transform="translate(1110 490) scale(.34)" clip-path="url(#crop-liver)"><use href="#body"/></g>');
- label('nitrogen',1160,634,'Печень','p',16);
- stroke('kidneys','p','M1203 591C1265 619 1340 596 1415 580');
- label('nitrogen',1154,538,'Азот','p',16);label('skeleton',1304,327,'Углерод','p',15);label('urea',1298,631,'Мочевина в крови','p',16);label('kidneys',1467,641,'Почки · моча','p',17);
- pin('fatGoal',1186,451,'f');pin('fatStore',1186,451,'f');
- stroke('oxidation','f','M1195 451Q1260 481 1341 421');label('oxidation',1401,454,'β-окисление','f',17);
- stroke('tag','f','M1186 459Q1208 515 1275 533');label('tag',1318,507,'Триглицериды','f',16);
-
- stroke('release','f','M1345 527Q1398 515 1430 494');label('release',1480,516,'Распад жира','f',15);
- pin('mito',1364,401,'g');label('mito',1430,380,'Митохондрия','n',17);
- stroke('atp','g','M1442 298L1468 299');label('atp',1498,306,'АТФ','g',25);
- label('atp',1464,337,'Работа клетки','g',16);
- stroke('lungs','v','M1490 361C1565 281 1522 144 1488 103');label('lungs',1452,156,'CO₂ → выдох','v',17);
+ drawCells({art,stroke,pin,label});
 
  const img=(id,key,x,y,w)=>`<image id="${id}" href="${assets[key]}" x="${x}" y="${y}" width="${w}" height="${w*2/3}"/>`;
  const arrows=Object.keys(hue).map(k=>`<marker id="arrow-${k}" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L11 6 1 11 3 6Z" fill="${hue[k]}" stroke="#162b2c" stroke-width="1"/></marker>`).join('');
- return `<svg class="panorama" viewBox="0 0 1560 660" xmlns="http://www.w3.org/2000/svg" aria-label="Маршруты от полости рта до использования веществ клеткой">
+ return `<svg class="panorama" viewBox="0 0 1680 720" xmlns="http://www.w3.org/2000/svg" aria-label="Слева — органы пищеварения и выведения. Посередине — всасывание и транспорт. Справа — клетки, которые получают вещества.">
  <defs>${arrows}
  ${img('body','body',-7,128,644)}${img('wall','wall',440,140,645)}${img('mitoArt','cell',906,112,657)}
  <image id="drain" width="1000" height="600" href="${assets.out}"/>
  <linearGradient id="warm" x2="0" y2="1"><stop stop-color="#ffac7c"/><stop offset="1" stop-color="#cb503d"/></linearGradient>
  <radialGradient id="oil" cx=".35" cy=".28" r=".7"><stop stop-color="#fffab4"/><stop offset=".48" stop-color="#f8bf56"/><stop offset="1" stop-color="#c25d27"/></radialGradient>
- <linearGradient id="veil" x2="0" y2="1"><stop stop-color="black"/><stop offset=".17" stop-color="white"/><stop offset=".85" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
  <filter id="paint" x="-7%" width="114%" y="-8%" height="116%" color-interpolation-filters="sRGB">
  <feTurbulence type="fractalNoise" baseFrequency=".08 .13" numOctaves="3" seed="23" result="grain"/>
  <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="painted"/>
  <feColorMatrix in="grain" type="saturate" values="0"/><feComposite in2="painted" operator="in"/>
  <feBlend in2="painted" mode="soft-light"/></filter>
- <mask id="cellFade" maskUnits="userSpaceOnUse" x="1088" y="112" width="472" height="438">
- <rect x="1088" y="112" width="472" height="438" fill="url(#veil)"/>
- </mask><filter id="soft"><feGaussianBlur stdDeviation="7"/></filter><mask id="details" maskUnits="userSpaceOnUse" x="1088" y="112" width="472" height="438"><rect x="1088" y="112" width="472" height="438" fill="white"/><g fill="black" filter="url(#soft)"><path d="M1304 445Q1303 383 1401 341Q1482 299 1513 369Q1535 421 1420 483Q1327 526 1304 445" stroke="black" stroke-width="34"/>
- <path d="M1183 386H1269V454H1183Z" stroke="black" stroke-width="24"/></g></mask>
  <linearGradient id="taper" x2="0" y2="1"><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><linearGradient id="endVessel"><stop offset="0" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="fringe" maskUnits="userSpaceOnUse" x="0" y="0" width="1560" height="660"><rect width="1000" height="559" fill="url(#taper)"/><rect x="999" width="78" height="530" fill="url(#endVessel)"/></mask>
  <pattern id="ink" width="420" height="420" patternUnits="userSpaceOnUse"><image href="${assets.cell}" width="1536" height="1024"/></pattern>
  </defs>
@@ -200,14 +152,16 @@ const target={
  mouth:[196,77],saliva:[199,78],upper:[444,240],gut:[263,356],duodenum:[263,356],pepsin:[444,240],
  amylase:[263,356],bowel:[352,435],brush:[637,252],glucose:[627,235],fructose:[638,285],galactose:[637,222],
  sglt:[786,235],glut5:[780,285],galIn:[786,235],cap:[974,297],frOut:[974,297],liver:[145,280],system:[1111,290],
- galLiver:[253,575],frLiver:[253,619],peptides:[641,356],aaIn:[756,357],aaCell:[1207,331],
- proteinGoal:[1207,331],breakdown:[1207,331],ribosome:[1229,419],enzyme:[1380,474],reuse:[1250,420],
- bile:[263,356],micelle:[735,470],pack:[846,453],venous:[1106,290],lpl:[1106,290],faCell:[1115,409],
- fatGoal:[1186,451],fatStore:[1186,451],tag:[1275,533],drop:[1307,537],release:[1430,494],
- muscleGoal:[1203,274],stockGoal:[1203,274],glycogen:[1220,172],reserve:[1220,172],loading:[1220,172],
- liverFork:[145,280],hepatic:[105,518],hepaticUse:[229,528],remnants:[137,265],muscleCell:[1203,274],
- glycolysis:[1336,363],acetyl:[1365,380],krebs:[1364,401],chain:[1440,300],nitrogen:[1207,331],urea:[1161,587],
- mito:[1364,401],atp:[1464,292],lungs:[1488,99],kidneys:[1466,580]
+ galLiver:[253,575],frLiver:[253,619],peptides:[641,356],aaIn:[756,357],aaCell:[1253,285],
+ proteinGoal:[1253,285],breakdown:[1253,285],ribosome:[1420,335],enzyme:[1514,352],reuse:[1458,359],
+ bile:[263,356],micelle:[735,470],pack:[846,453],venous:[1106,290],lpl:[1106,290],faCell:[1147,353],
+ fatGoal:[1263,313],fatStore:[1274,451],tag:[1437,452],drop:[1462,461],release:[1608,481],
+ glycogen:[1437,183],reserve:[1437,183],loading:[1437,183],glut4:[1245,231],
+ liverFork:[145,280],hepatic:[105,518],hepaticUse:[229,528],remnants:[137,265],
+ glycolysis:[1436,265],acetyl:[1469,268],krebs:[1490,289],chain:[1563,278],nitrogen:[1255,596],urea:[1117,642],
+ mito:[1481,282],atp:[1564,278],lungs:[680,618],kidneys:[933,611],
+ brain:[1186,89],barrier:[1354,90],neuron:[1404,89],neuronATP:[1537,84],
+ sugarFat:[1188,488],fatGLUT:[1277,484],backbone:[1433,469]
 };
 const fontCSS=css.match(/@font-face\s*\{[^}]+\}/g);
 const fontNode=document.createElement('style');fontNode.textContent=fontCSS.join('');document.head.append(fontNode);
@@ -223,10 +177,10 @@ function collectLayers(path,parts=new Set()){
 const routeLayers=new Map(routes.map(r=>[r.id,collectLayers(r)]));
 const allAvailable=new Set(available.flatMap(r=>[...routeLayers.get(r.id)]));
 const summaries={
- starch:'Глюкоза из крахмала может пойти на работу мышцы или пополнить запас гликогена в печени и мышцах.',
+ starch:'Глюкоза питает мозг и мышцы, пополняет запас гликогена в печени и мышцах и участвует в сборке жира.',
  lactose:'Лактаза разделяет лактозу на глюкозу и галактозу. Обе входят через SGLT1, а в печени их пути расходятся.',
  sucrose:'Глюкоза входит в энтероцит через SGLT1, фруктоза — через GLUT5. У обоих сахаров общий выход через GLUT2.',
- protein:'Из аминокислот клетка собирает белки или использует их углеродную часть для получения энергии. Избыток азота выводится с мочевиной.',
+ protein:'В нашем примере из аминокислот мышечное волокно собирает белки или использует их углеродную часть для получения энергии. Избыток азота выводится с мочевиной.',
  fat:'Хиломикроны поступают через лимфу в кровь. Жирные кислоты могут дать мышце энергию или пополнить запас жира.'
 };
 
@@ -343,6 +297,7 @@ class NutrientAtlas extends HTMLElement{
   this.observer.observe(this.el('viewport'));
   this.observer.observe(this.shadowRoot.querySelector('.panorama'));
   this.select(this.route.id);
+  if(startOverview){this.overview=true;this.render()}
  }
  disconnectedCallback(){this.stop();this.observer.disconnect()}
  // Persist IDs only. Reconstruct the path from the current route tree, never from saved UI.
@@ -456,7 +411,11 @@ class NutrientAtlas extends HTMLElement{
   // Frame the part of the drawing already visited. A manual zoom keeps the full coordinate system.
   const early=!this.overview&&!area.classList.contains('large')&&area.clientWidth>900;
   const seen=key=>this.visible.has(key);
-  const view= !early||seen('cap')||seen('lymph') ? '0 0 1560 660'
+  const focusBrain=!this.overview&&!area.classList.contains('large')&&area.clientWidth<620
+    &&['brainBlood','brainBarrier','brainEntry','brainEnergy'].includes(this.stage.id);
+  // Keep the brain and neuron together while the marker crosses the barrier.
+  const brainHeight=Math.max(450,510*area.clientHeight/area.clientWidth);
+  const view=focusBrain?`1080 ${90-brainHeight/2} 608 ${brainHeight}`: !early||seen('cap')||seen('lymph') ? '0 0 1680 720'
     : !seen('upper') ? '-160 -67 702 297'
     : !seen('enter') ? '-223 -16 1404 594'
     : '-123 -16 1404 594';
@@ -467,18 +426,21 @@ class NutrientAtlas extends HTMLElement{
   const ax=point.x-rect.left+area.scrollLeft,ay=point.y-rect.top+area.scrollTop;
   const w=svg.clientWidth,h=svg.clientHeight;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  let cx=ax,cy=ay;
+  let cx=focusBrain?ax+(1400-x)*matrix.a:ax,cy=ay;
   if(this.fork&&!this.overview){
    const buttons=[...q('options').children],size=Math.max(...buttons.map(b=>b.offsetWidth));
    const distance=clamp(170*matrix.a,138,238);
    const compact=area.clientWidth<500;
-   const left=clamp(ax+(compact?38:distance*.52),12,w-size-17);
-   const base=clamp(ay,92,h-92);
+   const left=clamp(ax+(compact?54:distance*.62),12,w-size-17);
+   const multi=buttons.length>2;
+   const gap=multi?clamp((h-24)/buttons.length,52,84):clamp(87*matrix.a,50,118)*2;
+   const pad=multi?gap*(buttons.length-1)/2+30:gap/2+32;
+   const base=clamp(ay,pad,h-pad);
    cx=(ax+left+size)/2;cy=base;
    leaders.setAttribute('width',w);leaders.setAttribute('height',h);
    buttons.forEach((b,i)=>{
     const above=this.stage.id==='muscleFork'?b.dataset.end==='reserve':['muscle','energy'].includes(b.dataset.end);
-    const yy=base+(above?-1:1)*clamp(87*matrix.a,50,118);
+    const yy=base+(multi?i-(buttons.length-1)/2:above?-.5:.5)*gap;
     b.style.left=left+'px';b.style.top=yy-b.offsetHeight/2+'px';
     const d='M'+(ax+10)+' '+ay+' C'+(ax+38)+' '+ay+' '+(left-40)+' '+yy+' '+left+' '+yy;
     // Keep prompts legible over previously visited anatomy.
@@ -528,7 +490,7 @@ class NutrientAtlas extends HTMLElement{
   this.shadowRoot.querySelector('nav').setAttribute('aria-label',full?'Фильтр карты по веществу':'Выберите вещество');
   q('counter').textContent=full?'':r.name+'  ·  '+(this.fork?'Выбор пути':'Шаг '+(this.index+1));
   q('title').textContent=full?(selected?.name||(limited?'Открытые маршруты':'Пять веществ на одной карте')):stage.title;
-  q('info').textContent=full?(selected?summaries[selected.id]:'Выберите вещество сверху, чтобы увидеть только его путь со всеми развилками.'):stage.info;
+  q('info').textContent=full?(selected?summaries[selected.id]:'Слева — пищеварение и выведение, в центре — всасывание и транспорт. Справа показаны клетки, которые получают вещества из крови.'):stage.info;
   const last=this.path.length-1,previous=this.previousFork();
   q('seek').max=last;q('seek').value=this.index;
   q('seek').style.setProperty('--fill',this.index/last*100+'%');
