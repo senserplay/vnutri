@@ -10,6 +10,11 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  const q=s=>p.locator(s);
  await p.goto(url);
+ // Check the automatic theory dialog before switching to manual review.
+ await q('.go').click();
+ await q('[data-choice="1"]').click();
+ await q('#next').click();
+ assert.match(await q('dialog[open]').innerText(),/перистальтикой/);
  await q('#auto').uncheck();
  await q('.go').click();
  await p.evaluate(()=>document.fonts.ready);
@@ -24,16 +29,22 @@ try{
    let i=s.choices.findIndex(c=>c.ok);
    if(id==='distribute'||id==='st-cell')i=route.shift();
    if(!chosen.has(id)){
-    const wrong=s.choices.findIndex(c=>!c.ok);
-    if(wrong>=0){
+    await q('#theory').click();
+    assert.deepEqual(await q('dialog[open] p').allTextContents(),s.lesson,id);
+    for(const text of [...s.lesson,...s.choices.map(c=>c.info)])assert.match(text,/[а-яё]/iu,id);
+    await q('.go').click();
+    for(const [wrong,choice] of s.choices.entries()){
+     if(choice.ok)continue;
      const before=await q('#chip').getAttribute('transform');
      await q('[data-choice="'+wrong+'"]').click();assert(await q('#error').isVisible());
+     assert.equal(await q('#error span').innerText(),choice.info);
      assert.equal(await q('#chip').getAttribute('transform'),before);
      await q('#error button').click();
     }
    }
    chosen.add(id);
    await q('[data-choice="'+i+'"]').click();await q('#next').waitFor();
+   assert((await q('#status').innerText()).includes(s.choices[i].info),id);
    assert(await q('[data-choice="'+i+'"]').isDisabled());
    await q('#next').click();id=s.choices[i].next
   }

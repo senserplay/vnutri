@@ -21,14 +21,24 @@ function add(id,site,art,cargo,product,next,labels,question){
   label:labels[i],ok:c.correct,info:c.feedback,next:next&&typeof next==='object'?next[c.id]:next
  }))};
 }
+function explanation(id,value){
+ const text=stages[value]?.info??value;
+ if(typeof text!=='string'||!/[а-яё]/iu.test(text)){
+  throw new Error('Нет объяснения для сцены '+id+' ('+value+')');
+ }
+ return text
+}
 function custom(id,site,art,cargo,product,question,lesson,answers){
- scenes[id]={site,art,cargo,product,question,lesson:lesson.map(k=>stages[k]?.info||k),
- choices:answers.map(([label,info,next])=>({label,info:stages[info]?.info||info,ok:next!==undefined,next}))}
+ scenes[id]={site,art,cargo,product,question,lesson:lesson.map(k=>explanation(id,k)),
+ choices:answers.map(([label,info,next])=>({label,info:explanation(id,info),ok:next!==undefined,next}))}
 }
 add('st-mouth','Ротовая полость','mouth','Крахмал','Фрагменты крахмала','swallow',['Пепсин','Слюнная α-амилаза','Сразу в кровь'],'Что начнёт расщеплять крахмал?');
-custom('swallow','Пищевод','body','Фрагменты крахмала','Пища в желудке','Куда пищевод продвинет пищу?',['firstMouth','firstStomach'],[
+custom('swallow','Пищевод','body','Фрагменты крахмала','Пища в желудке','Куда пищевод продвинет пищу?',[
+ 'Во рту пища смешивается со слюной. Когда вы глотаете, пищевой комок через глотку попадает в пищевод.',
+ 'Мышцы стенки пищевода сокращаются волной и продвигают пищу в желудок. Такое движение называют перистальтикой.'
+],[
  ['В лёгкие','Лёгкие участвуют в газообмене. При глотании вход в дыхательные пути защищён.'],
- ['В желудок','firstStomach','st-stomach'],
+ ['В желудок','Волна сокращений пищевода продвинула пищу в желудок. Здесь она перемешается с желудочным соком.','st-stomach'],
  ['В печень','К печени с кровью придут продукты всасывания. Пока пища остаётся в пищеварительном тракте.']
 ]);
 add('st-stomach','Желудок','body','Крахмал в пище','Химус в кишке','st-amylase',['В начало тонкой кишки','Применить пепсин','Напрямую в печень'],'Как продолжить путь из желудка?');
